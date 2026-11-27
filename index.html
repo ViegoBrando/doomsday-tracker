@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en-AU" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Road to Avengers: Doomsday — Interactive Watch Tracker</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            obsidian: '#070a0f',
+            doom: {
+              400: '#34d399',
+              500: '#10b981',
+              600: '#059669',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-[#070a0f] text-slate-100 font-sans antialiased min-h-screen selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+  <!-- Ambient Cinematic Background Glows -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden -z-10" aria-hidden="true">
+    <div class="absolute -top-32 -left-32 w-[28rem] h-[28rem] rounded-full bg-emerald-500/10 blur-3xl"></div>
+    <div class="absolute top-20 -right-32 w-[26rem] h-[26rem] rounded-full bg-rose-600/10 blur-3xl"></div>
+    <div class="absolute bottom-0 left-1/3 w-[32rem] h-[20rem] rounded-full bg-amber-500/5 blur-3xl"></div>
+  </div>
+
+  <!-- Main Application Shell -->
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-5 sm:py-8 pb-20">
+    <!-- Top Header -->
+    <header class="mb-6">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-semibold tracking-wide uppercase mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Australian Cinema Release · 17 December 2026
+          </div>
+          <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-white">
+            Road to <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300">Avengers: Doomsday</span>
+          </h1>
+          <p class="text-slate-400 text-sm sm:text-base mt-1.5 max-w-2xl">
+            Complete release-order rewatch tracker with inline spoiler-light recaps, synced 20-day schedule, and live runtime pacing.
+          </p>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            id="btn-mark-infinity"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs sm:text-sm font-semibold transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+            </svg>
+            <span id="btn-mark-infinity-text">Mark Infinity Saga Watched</span>
+          </button>
+          <button
+            id="btn-reset-open"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-slate-900/90 hover:bg-rose-950/50 border border-slate-700/80 hover:border-rose-500/40 text-slate-300 hover:text-rose-300 text-xs sm:text-sm font-semibold transition active:scale-95"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Reset
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Always-Visible Top Live Dashboard -->
+    <section
+      aria-label="Live Rewatch Progress Dashboard"
+      class="rounded-2xl bg-slate-900/80 backdrop-blur-md border border-slate-800/90 shadow-2xl shadow-black/50 p-4 sm:p-6 mb-6"
+    >
+      <!-- Progress Row + Skip Intros Toggle -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
+        <div class="flex items-baseline gap-2.5">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Overall Completion</span>
+          <span id="dash-items-count" class="text-lg sm:text-xl font-extrabold text-white">0 / 40</span>
+          <span class="text-xs text-slate-400">Watch Items</span>
+          <span id="dash-percent" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0%</span>
+        </div>
+
+        <!-- Skip Intros & Credits Mode Switch -->
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none py-1">
+          <span class="text-xs sm:text-sm font-medium text-slate-300">
+            Skip Intros &amp; Credits
+            <span class="text-emerald-400 font-semibold">(saves 7h 35m)</span>
+          </span>
+          <div class="relative">
+            <input id="toggle-skip-credits" type="checkbox" class="sr-only peer" />
+            <div class="w-11 h-6 bg-slate-800 border border-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-emerald-600 peer-checked:border-emerald-400 transition"></div>
+            <div class="absolute left-0.5 top-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform peer-checked:translate-x-5"></div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden border border-slate-800 mb-5">
+        <div
+          id="dash-progress-bar"
+          class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-amber-400 transition-all duration-500"
+          style="width: 0%"
+        ></div>
+      </div>
+
+      <!-- 4 Live Metric Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-slate-950/70 border border-slate-800/80 p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Runtime</div>
+          <div id="dash-total-time" class="text-lg sm:text-2xl font-extrabold text-white mt-0.5">96h 35m</div>
+          <div id="dash-total-sub" class="text-[11px] text-slate-500 mt-0.5">5,795 mins (Full cut)</div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/70 border border-emerald-500/20 p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400/90">Watched</div>
+          <div id="dash-watched-time" class="text-lg sm:text-2xl font-extrabold text-emerald-400 mt-0.5">0h 00m</div>
+          <div id="dash-watched-sub" class="text-[11px] text-slate-400 mt-0.5">0 mins completed</div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/70 border border-rose-500/20 p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-rose-400/90">Remaining</div>
+          <div id="dash-remaining-time" class="text-lg sm:text-2xl font-extrabold text-rose-300 mt-0.5">96h 35m</div>
+          <div id="dash-remaining-sub" class="text-[11px] text-slate-400 mt-0.5">40 items left</div>
+        </div>
+
+        <div class="rounded-xl bg-slate-950/70 border border-amber-500/25 p-3.5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-400/90">Daily Pace Needed</div>
+          <div id="dash-daily-pace" class="text-lg sm:text-2xl font-extrabold text-amber-300 mt-0.5">4h 50m / day</div>
+          <div id="dash-days-left" class="text-[11px] text-slate-400 mt-0.5">20 days until 17 Dec</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Four Navigation Tabs -->
+    <nav
+      aria-label="Tracker sections"
+      class="grid grid-cols-2 sm:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-slate-900/90 border border-slate-800/90 mb-6"
+    >
+      <button
+        type="button"
+        data-tab="checklist"
+        class="tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold transition"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span>Checklist</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="schedule"
+        class="tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold transition"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+        </svg>
+        <span>20-Day Schedule</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="runtime"
+        class="tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold transition"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>Runtime Breakdown</span>
+      </button>
+
+      <button
+        type="button"
+        data-tab="post"
+        class="tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold transition"
+      >
+        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+        </svg>
+        <span>Post-Doomsday</span>
+      </button>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: CHECKLIST                                                    -->
+    <!-- =================================================================== -->
+    <main id="panel-checklist" class="tab-panel space-y-5">
+      <!-- Filter Pills & Recap Toggle -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5">
+        <div class="flex flex-wrap items-center gap-2" id="filter-pills">
+          <button type="button" data-filter="all" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">All</button>
+          <button type="button" data-filter="unwatched" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Unwatched</button>
+          <button type="button" data-filter="infinity" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Infinity Saga</button>
+          <button type="button" data-filter="xmen" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Legacy X-Men</button>
+          <button type="button" data-filter="multiverse" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Multiverse Saga</button>
+        </div>
+
+        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-1">
+          <input id="toggle-skip-cards" type="checkbox" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" checked />
+          <span class="text-xs font-semibold text-amber-300/90">Show "SKIP &amp; READ" Recaps</span>
+        </label>
+      </div>
+
+      <!-- Checklist Dynamic Container -->
+      <div id="checklist-container" class="space-y-6"></div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- TAB 2: 20-DAY SCHEDULE                                              -->
+    <!-- =================================================================== -->
+    <section id="panel-schedule" class="tab-panel hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">20-Day Road to Doomsday Schedule</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Fri 27 Nov to Wed 16 Dec 2026 — synced directly with your main Checklist and individual Disney+ episodes.
+          </p>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold shrink-0">
+          <span id="schedule-days-done">0 / 20</span> Days Completed
+        </div>
+      </div>
+
+      <div id="schedule-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- Cinema Finale Card -->
+      <div class="rounded-2xl bg-gradient-to-r from-emerald-950/80 via-slate-900 to-rose-950/60 border border-emerald-500/40 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-widest text-emerald-400">Day 21 · Thursday 17 December 2026</div>
+          <h3 class="text-xl font-black text-white mt-1">Avengers: Doomsday — Exclusively in Australian Cinemas</h3>
+          <p class="text-sm text-slate-300 mt-1">
+            You're fully caught up on every returning Avenger, X-Men hero, Thunderbolt, and Earth-828 Fantastic Four thread. Enjoy the cinema!
+          </p>
+        </div>
+        <div class="px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 text-xs font-extrabold uppercase tracking-wider text-center shrink-0">
+          Opening Day AU
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 3: RUNTIME BREAKDOWN & PACE SIMULATOR                           -->
+    <!-- =================================================================== -->
+    <section id="panel-runtime" class="tab-panel hidden space-y-6">
+      <!-- Category Breakdown Cards -->
+      <div id="runtime-cards-container" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+
+      <!-- Visual Bar Chart Comparison -->
+      <div class="rounded-2xl bg-slate-900/80 border border-slate-800/90 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Runtime Share by Era</h2>
+            <p class="text-xs text-slate-400 mt-0.5">Comparing full runtime vs watched progress across all four blocks.</p>
+          </div>
+          <span id="chart-mode-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-slate-300 self-start">Full Runtime Mode</span>
+        </div>
+        <div id="runtime-bars-container" class="space-y-4"></div>
+      </div>
+
+      <!-- Interactive Custom Pace Simulator -->
+      <div class="rounded-2xl bg-gradient-to-br from-slate-900/95 via-slate-900/90 to-emerald-950/30 border border-emerald-500/30 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Custom Pace Simulator</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+              Slide to your realistic daily watch budget to see how many days your <span class="text-slate-200 font-semibold">remaining</span> watchlist takes.
+            </p>
+          </div>
+          <div class="px-3.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-base font-black self-start sm:self-auto">
+            <span id="sim-hours-display">4.5</span> hrs / day
+          </div>
+        </div>
+
+        <div class="mb-6">
+          <input
+            id="sim-slider"
+            type="range"
+            min="1"
+            max="8"
+            step="0.5"
+            value="4.5"
+            class="w-full h-2.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-emerald-500"
+          />
+          <div class="flex justify-between text-[11px] font-semibold text-slate-500 mt-2 px-0.5">
+            <span>1h / day</span>
+            <span>2h</span>
+            <span>3h</span>
+            <span>4h</span>
+            <span>5h</span>
+            <span>6h</span>
+            <span>7h</span>
+            <span>8h / day</span>
+          </div>
+        </div>
+
+        <!-- Simulator Output Metrics -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Days Needed (Remaining)</div>
+            <div id="sim-days-needed" class="text-2xl font-black text-white mt-1">22 days</div>
+            <div id="sim-rem-note" class="text-xs text-slate-400 mt-1">Based on 96h 35m left</div>
+          </div>
+
+          <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projected Finish Date</div>
+            <div id="sim-finish-date" class="text-2xl font-black text-emerald-300 mt-1">18 Dec 2026</div>
+            <div class="text-xs text-slate-400 mt-1">Starting from 27 Nov 2026</div>
+          </div>
+
+          <div id="sim-verdict-card" class="rounded-xl bg-slate-950/80 border border-slate-800 p-4">
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">17 Dec Cinema Status</div>
+            <div id="sim-verdict-title" class="text-lg font-extrabold text-amber-300 mt-1">Slightly Behind</div>
+            <div id="sim-verdict-detail" class="text-xs text-slate-400 mt-1">Add +20 mins/day or toggle Skip Credits</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- TAB 4: POST-DOOMSDAY RANKED BACKLOG                                 -->
+    <!-- =================================================================== -->
+    <section id="panel-post" class="tab-panel hidden space-y-4">
+      <div class="rounded-2xl bg-slate-900/70 border border-slate-800/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-white">Best Skipped Marvel Projects to Save for After Doomsday</h2>
+          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
+            Not required homework before 17 December, but genuinely brilliant standalone series and films worth ticking off afterwards.
+          </p>
+        </div>
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold shrink-0">
+          <span id="post-done-count">0 / 10</span> Backlog Watched
+        </div>
+      </div>
+
+      <div id="post-container" class="space-y-3"></div>
+    </section>
+  </div>
+
+  <!-- Custom Reset Confirmation Modal (No native confirm/alert) -->
+  <div
+    id="reset-modal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="reset-modal-title"
+  >
+    <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 shadow-2xl p-6">
+      <div class="flex items-center gap-3 mb-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h3 id="reset-modal-title" class="text-lg font-extrabold text-white">Reset All Watch Progress?</h3>
+      </div>
+      <p class="text-sm text-slate-400 mb-6">
+        This will clear every ticked film, Disney+ episode, schedule day, and post-Doomsday backlog item stored in your browser.
+      </p>
+      <div class="flex items-center justify-end gap-2.5">
+        <button
+          id="btn-reset-cancel"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold transition"
+        >
+          Cancel
+        </button>
+        <button
+          id="btn-reset-confirm"
+          type="button"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-bold transition"
+        >
+          Yes, Reset Everything
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div
+    id="toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 border border-emerald-500/40 text-emerald-200 text-xs sm:text-sm font-semibold shadow-2xl shadow-black/70 opacity-0 pointer-events-none transition-all duration-300 translate-y-2"
+    role="status"
+    aria-live="polite"
+  ></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================================
+      // 1. COMPLETE RELEASE-ORDER DATA CATALOGUE
+      //    40 Watch Items = 35 Films + 4 Disney+ Seasons + 1 Endgame Encore Bonus
+      //    Full Runtime = 5,795 mins (96h 35m)
+      //    Net Runtime (Skip Intros/Credits) = 5,340 mins (89h 00m, saves 7h 35m)
+      // =========================================================================
+      const CATALOGUE = [
+        // -------------------- PART 1: THE INFINITY SAGA --------------------
+        {
+          id: 'iron-man',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Iron Man',
+          year: '2008',
+          fullMins: 126,
+          netMins: 118,
+          reason: 'Defines Tony Stark and the foundation of the MCU.',
+        },
+        {
+          id: 'skip-hulk',
+          kind: 'skip',
+          era: 'infinity',
+          title: 'The Incredible Hulk (2008)',
+          recap:
+            "Bruce Banner turns into the Hulk after a gamma experiment. General Thaddeus Ross (now US President in Brave New World) obsessively hunted Banner, alienating his daughter Betty. Banner's gamma blood dripped into scientist Dr Samuel Sterns's wound, mutating his brain and setting up his villainous return in Brave New World.",
+        },
+        {
+          id: 'iron-man-2',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Iron Man 2',
+          year: '2010',
+          fullMins: 124,
+          netMins: 116,
+          reason: 'Introduces Black Widow and War Machine.',
+        },
+        {
+          id: 'thor',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Thor',
+          year: '2011',
+          fullMins: 115,
+          netMins: 107,
+          reason: 'Essential origin for Thor and Loki.',
+        },
+        {
+          id: 'cap-1',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Captain America: The First Avenger',
+          year: '2011',
+          fullMins: 124,
+          netMins: 116,
+          reason: 'Builds Steve Rogers, Peggy Carter, and Bucky Barnes.',
+        },
+        {
+          id: 'avengers-1',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'The Avengers',
+          year: '2012',
+          fullMins: 143,
+          netMins: 135,
+          reason: "Assembles the founding team and kicks off Loki's broader arc.",
+        },
+        {
+          id: 'iron-man-3',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Iron Man 3',
+          year: '2013',
+          fullMins: 130,
+          netMins: 122,
+          reason: "Deepens Tony Stark's post-Avengers trauma and arc.",
+        },
+        {
+          id: 'skip-thor-2',
+          kind: 'skip',
+          era: 'infinity',
+          title: 'Thor: The Dark World (2013)',
+          recap:
+            "Jane Foster absorbs the Aether (the Reality Stone). Dark Elves invade Asgard and kill Thor's mother Frigga (key grief beat in Endgame). Loki fakes his death and secretly takes Asgard's throne disguised as Odin.",
+        },
+        {
+          id: 'cap-2',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Captain America: The Winter Soldier',
+          year: '2014',
+          fullMins: 136,
+          netMins: 128,
+          reason: "Introduces Sam Wilson and defines Bucky's redemption arc.",
+        },
+        {
+          id: 'gotg-1',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Guardians of the Galaxy',
+          year: '2014',
+          fullMins: 121,
+          netMins: 113,
+          reason: 'Opens the cosmic MCU, explains Infinity Stones, and introduces Gamora/Nebula.',
+        },
+        {
+          id: 'avengers-2',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Avengers: Age of Ultron',
+          year: '2015',
+          fullMins: 141,
+          netMins: 133,
+          reason: 'Introduces Wanda Maximoff and Vision; plants the Civil War rift.',
+        },
+        {
+          id: 'ant-man-1',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Ant-Man',
+          year: '2015',
+          fullMins: 117,
+          netMins: 109,
+          reason: 'Introduces Scott Lang, Cassie Lang, and the Quantum Realm.',
+        },
+        {
+          id: 'cap-3',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Captain America: Civil War',
+          year: '2016',
+          fullMins: 147,
+          netMins: 139,
+          reason: 'Crucial pivot for Steve, Tony, Bucky, Sam, and Wanda; introduces Black Panther and Spider-Man.',
+        },
+        {
+          id: 'dr-strange-1',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Doctor Strange',
+          year: '2016',
+          fullMins: 115,
+          netMins: 107,
+          reason: 'Establishes Stephen Strange and MCU sorcery.',
+        },
+        {
+          id: 'gotg-2',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Guardians of the Galaxy Vol. 2',
+          year: '2017',
+          fullMins: 136,
+          netMins: 128,
+          reason: 'Key character growth for Nebula, Gamora, and Quill.',
+        },
+        {
+          id: 'spidey-1',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Spider-Man: Homecoming',
+          year: '2017',
+          fullMins: 133,
+          netMins: 125,
+          reason: "Grounds Peter Parker's mentorship under Tony Stark.",
+        },
+        {
+          id: 'thor-3',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Thor: Ragnarok',
+          year: '2017',
+          fullMins: 130,
+          netMins: 122,
+          reason: "Reinvents Thor, wraps Loki's Infinity Saga redemption, and leads straight into Infinity War.",
+        },
+        {
+          id: 'black-panther-1',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Black Panther',
+          year: '2018',
+          fullMins: 134,
+          netMins: 126,
+          reason: "Establishes Wakanda, Shuri, and M'Baku.",
+        },
+        {
+          id: 'infinity-war',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Avengers: Infinity War',
+          year: '2018',
+          fullMins: 149,
+          netMins: 141,
+          reason: 'First half of the Infinity Saga finale.',
+        },
+        {
+          id: 'ant-man-2',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Ant-Man and the Wasp',
+          year: '2018',
+          fullMins: 118,
+          netMins: 110,
+          reason: "Introduces Ava Starr (Ghost) and explains Scott's Quantum Realm cliffhanger.",
+        },
+        {
+          id: 'skip-cap-marvel',
+          kind: 'skip',
+          era: 'infinity',
+          title: 'Captain Marvel (2019)',
+          recap:
+            'In 1995, pilot Carol Danvers absorbs Tesseract energy, gains cosmic powers, allies with young Nick Fury and Skrull refugees, and bonds with Maria Rambeau and her young daughter Monica (key in WandaVision and the X-Men bridge).',
+        },
+        {
+          id: 'endgame',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Avengers: Endgame (Original Cut)',
+          year: '2019',
+          fullMins: 181,
+          netMins: 172,
+          reason: 'Infinity Saga climax (hold off on Encore bonus scenes until Phase 6).',
+        },
+        {
+          id: 'spidey-2',
+          kind: 'watch',
+          era: 'infinity',
+          mediaType: 'Film',
+          title: 'Spider-Man: Far From Home',
+          year: '2019',
+          fullMins: 129,
+          netMins: 121,
+          reason: 'Handles Endgame fallout and triggers No Way Home.',
+        },
+
+        // -------------------- PART 2: LEGACY FOX X-MEN --------------------
+        {
+          id: 'xmen-1',
+          kind: 'watch',
+          era: 'xmen',
+          mediaType: 'Film',
+          title: 'X-Men',
+          year: '2000',
+          fullMins: 104,
+          netMins: 96,
+          reason: 'Introduces Professor X, Magneto, Cyclops, Mystique, and Wolverine.',
+        },
+        {
+          id: 'xmen-2',
+          kind: 'watch',
+          era: 'xmen',
+          mediaType: 'Film',
+          title: 'X2',
+          year: '2003',
+          fullMins: 134,
+          netMins: 126,
+          reason: "Introduces Alan Cumming's Nightcrawler and deepens the core team.",
+        },
+        {
+          id: 'xmen-3',
+          kind: 'watch',
+          era: 'xmen',
+          mediaType: 'Film',
+          title: 'X-Men: The Last Stand',
+          year: '2006',
+          fullMins: 104,
+          netMins: 96,
+          reason: "Introduces Kelsey Grammer's Beast and wraps the original trilogy.",
+        },
+        {
+          id: 'skip-xmen-mid',
+          kind: 'skip',
+          era: 'xmen',
+          title: 'X-Men Origins: Wolverine, First Class & The Wolverine',
+          recap:
+            'First Class shows young Charles Xavier, Erik Lehnsherr (Magneto), and Raven (Mystique) forming the team in 1962 before splitting—useful context for Days of Future Past. Both solo Wolverine entries are retconned or self-contained.',
+        },
+        {
+          id: 'xmen-dofp',
+          kind: 'watch',
+          era: 'xmen',
+          mediaType: 'Film',
+          title: 'X-Men: Days of Future Past',
+          year: '2014',
+          fullMins: 131,
+          netMins: 123,
+          reason: 'Resets the timeline from The Last Stand and unites both casts.',
+        },
+        {
+          id: 'skip-deadpool-12',
+          kind: 'skip',
+          era: 'xmen',
+          title: 'Deadpool (2016), X-Men: Apocalypse & Deadpool 2 (2018)',
+          recap:
+            "Wade Wilson is an unkillable mercenary devoted to Vanessa and his small found family. After Deadpool 2, he keeps Cable's time-travel watch and abuses it, putting him on the TVA's radar for Deadpool & Wolverine. (Apocalypse & Dark Phoenix follow the younger cast and can be ignored.)",
+        },
+        {
+          id: 'logan',
+          kind: 'watch',
+          era: 'xmen',
+          mediaType: 'Film',
+          title: 'Logan',
+          year: '2017',
+          fullMins: 137,
+          netMins: 129,
+          reason: 'Essential farewell heavily referenced and spoiled by Deadpool & Wolverine.',
+        },
+
+        // -------------------- PART 3: THE MULTIVERSE SAGA --------------------
+        {
+          id: 'wandavision',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Series',
+          title: 'WandaVision',
+          year: '2021',
+          fullMins: 320,
+          netMins: 265,
+          reason: 'Essential Wanda & Vision arc; introduces adult Monica Rambeau.',
+          episodes: [
+            { num: 1, title: 'Filmed Before a Live Studio Audience', fullMins: 26, netMins: 20 },
+            { num: 2, title: "Don't Touch That Dial", fullMins: 32, netMins: 26 },
+            { num: 3, title: 'Now in Color', fullMins: 28, netMins: 22 },
+            { num: 4, title: 'We Interrupt This Program', fullMins: 30, netMins: 24 },
+            { num: 5, title: 'On a Very Special Episode...', fullMins: 34, netMins: 28 },
+            { num: 6, title: 'All-New Halloween Spooktacular!', fullMins: 37, netMins: 31 },
+            { num: 7, title: 'Breaking the Fourth Wall', fullMins: 37, netMins: 31 },
+            { num: 8, title: 'Previously On', fullMins: 46, netMins: 40 },
+            { num: 9, title: 'The Series Finale', fullMins: 50, netMins: 43 },
+          ],
+        },
+        {
+          id: 'tfatws',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Series',
+          title: 'The Falcon and the Winter Soldier',
+          year: '2021',
+          fullMins: 303,
+          netMins: 266,
+          reason: 'Sam Wilson becomes Captain America; introduces Joaquin Torres and John Walker.',
+          episodes: [
+            { num: 1, title: 'New World Order', fullMins: 47, netMins: 41 },
+            { num: 2, title: 'The Star-Spangled Man', fullMins: 50, netMins: 44 },
+            { num: 3, title: 'Power Broker', fullMins: 54, netMins: 48 },
+            { num: 4, title: 'The Whole World Is Watching', fullMins: 51, netMins: 45 },
+            { num: 5, title: 'Truth', fullMins: 56, netMins: 50 },
+            { num: 6, title: 'One World, One People', fullMins: 45, netMins: 38 },
+          ],
+        },
+        {
+          id: 'loki-s1',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Series',
+          title: 'Loki – Season 1',
+          year: '2021',
+          fullMins: 273,
+          netMins: 233,
+          reason: 'Introduces the TVA and breaks open the multiverse.',
+          episodes: [
+            { num: 1, title: 'Glorious Purpose', fullMins: 50, netMins: 43 },
+            { num: 2, title: 'The Variant', fullMins: 48, netMins: 41 },
+            { num: 3, title: 'Lamentis', fullMins: 38, netMins: 32 },
+            { num: 4, title: 'The Nexus Event', fullMins: 47, netMins: 40 },
+            { num: 5, title: 'Journey into Mystery', fullMins: 46, netMins: 39 },
+            { num: 6, title: 'For All Time. Always.', fullMins: 44, netMins: 38 },
+          ],
+        },
+        {
+          id: 'black-widow',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Black Widow',
+          year: '2021',
+          fullMins: 134,
+          netMins: 126,
+          reason: 'Introduces Yelena Belova and Red Guardian.',
+        },
+        {
+          id: 'shang-chi',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Shang-Chi and the Legend of the Ten Rings',
+          year: '2021',
+          fullMins: 132,
+          netMins: 124,
+          reason: 'Introduces Shang-Chi and the Ten Rings beacon.',
+        },
+        {
+          id: 'skip-eternals-hawkeye',
+          kind: 'skip',
+          era: 'multiverse',
+          title: 'Eternals & Hawkeye (2021)',
+          recap:
+            'Eternals froze a hatching Celestial (Tiamut) into a colossal marble island in the Indian Ocean—later discovered to hold adamantium in Brave New World. In Hawkeye, Yelena learns Natasha sacrificed herself on Vormir and lets go of her vendetta against Clint before Thunderbolts*.',
+        },
+        {
+          id: 'spidey-3',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Spider-Man: No Way Home',
+          year: '2021',
+          fullMins: 148,
+          netMins: 140,
+          reason: 'Major multiverse fracture and defining turning point for Peter Parker.',
+        },
+        {
+          id: 'dr-strange-2',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Doctor Strange in the Multiverse of Madness',
+          year: '2022',
+          fullMins: 126,
+          netMins: 118,
+          reason: 'Pays off WandaVision and introduces multiverse incursions.',
+        },
+        {
+          id: 'skip-thor-4',
+          kind: 'skip',
+          era: 'multiverse',
+          title: 'Thor: Love and Thunder (2022)',
+          recap:
+            'Jane Foster dies peacefully after wielding Mjolnir; Thor stops god-killer Gorr and adopts his cosmically powered daughter Love, pulling Thor back into his protective warrior mindset for Doomsday.',
+        },
+        {
+          id: 'black-panther-2',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Black Panther: Wakanda Forever',
+          year: '2022',
+          fullMins: 161,
+          netMins: 153,
+          reason: 'Establishes Shuri as Black Panther and introduces Namor and Namora.',
+        },
+        {
+          id: 'skip-quantumania',
+          kind: 'skip',
+          era: 'multiverse',
+          title: 'Ant-Man and the Wasp: Quantumania (2023)',
+          recap:
+            "Scott's teenage daughter Cassie (Kathryn Newton) builds Quantum Realm tech and gets her own Pym-particle suit. Ignore Kang, as Marvel pivoted to Doctor Doom.",
+        },
+        {
+          id: 'loki-s2',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Series',
+          title: 'Loki – Season 2',
+          year: '2023',
+          fullMins: 297,
+          netMins: 255,
+          reason: 'Crucial finale showing how Loki holds the multiverse together.',
+          episodes: [
+            { num: 1, title: 'Ouroboros', fullMins: 46, netMins: 39 },
+            { num: 2, title: 'Breaking Brad', fullMins: 50, netMins: 43 },
+            { num: 3, title: '1893', fullMins: 52, netMins: 45 },
+            { num: 4, title: 'Heart of the TVA', fullMins: 48, netMins: 41 },
+            { num: 5, title: 'Science/Fiction', fullMins: 46, netMins: 39 },
+            { num: 6, title: 'Glorious Purpose', fullMins: 55, netMins: 48 },
+          ],
+        },
+        {
+          id: 'skip-marvels',
+          kind: 'skip',
+          era: 'multiverse',
+          title: 'The Marvels (2023)',
+          recap:
+            "Monica Rambeau seals a space-time tear from the far side and wakes up stranded in an X-Men medical bay alongside Kelsey Grammer's Beast (worth a 2-min YouTube clip lookup).",
+        },
+        {
+          id: 'deadpool-wolverine',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Deadpool & Wolverine',
+          year: '2024',
+          fullMins: 128,
+          netMins: 120,
+          reason: "Pulls Earth-10005 into the MCU and introduces Channing Tatum's Gambit.",
+        },
+        {
+          id: 'skip-agatha',
+          kind: 'skip',
+          era: 'multiverse',
+          title: 'Agatha All Along (2024)',
+          recap:
+            "Wanda's twin sons survived the Hex by reincarnating as teenagers; Billy awakens his chaos magic and searches for Tommy.",
+        },
+        {
+          id: 'cap-4',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Captain America: Brave New World',
+          year: '2025',
+          fullMins: 118,
+          netMins: 110,
+          reason: 'Sam Wilson works to rebuild the Avengers amid global fallout over Celestial Island.',
+        },
+        {
+          id: 'thunderbolts',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Thunderbolts*',
+          year: '2025',
+          fullMins: 127,
+          netMins: 119,
+          reason: 'Forms the New Avengers (Yelena, Bucky, Red Guardian, U.S. Agent, Ghost, Sentry).',
+        },
+        {
+          id: 'f4-first-steps',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'The Fantastic Four: First Steps',
+          year: '2025',
+          fullMins: 114,
+          netMins: 106,
+          reason: "Introduces the F4 on Earth-828 and Doctor Doom's first tease.",
+        },
+        {
+          id: 'skip-phase6-side',
+          kind: 'skip',
+          era: 'multiverse',
+          title: 'Phase 6 Side Projects (Eyes of Wakanda, Marvel Zombies, Wonder Man, Daredevil: Born Again S1–2, Punisher: One Last Kill, X-Men \'97 S1–2)',
+          recap:
+            'Self-contained animated or street-level stories. Only minor link: Punisher: One Last Kill puts Frank Castle back in action ahead of his cameo in Brand New Day.',
+        },
+        {
+          id: 'spidey-4',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Film',
+          title: 'Spider-Man: Brand New Day',
+          year: '2026',
+          fullMins: 145,
+          netMins: 137,
+          reason: "Continues Peter's story four years after No Way Home and ties into Doomsday.",
+        },
+        {
+          id: 'endgame-encore',
+          kind: 'watch',
+          era: 'multiverse',
+          mediaType: 'Bonus',
+          title: 'Avengers: Endgame – Encore (Final 10 Mins Only)',
+          year: '2026',
+          fullMins: 10,
+          netMins: 10,
+          reason: 'Skip to Steve & Peggy\'s dance on Disney+ for four new Doomsday setup scenes.',
+        },
+        {
+          id: 'skip-visionquest',
+          kind: 'skip',
+          era: 'multiverse',
+          title: 'VisionQuest (2026)',
+          recap:
+            'White Vision resolves his identity, defeats Virgil Horton, spares Ultron, and reunites with Billy and Tommy. Key Doomsday clip (last 2 mins of Ep 8): Doctor Doom resurrects Wanda Maximoff at Mount Wundagore.',
+        },
+      ];
+
+      // Quick lookup map for watch items by ID
+      const WATCH_ITEMS = CATALOGUE.filter((item) => item.kind === 'watch');
+      const WATCH_MAP = Object.fromEntries(WATCH_ITEMS.map((item) => [item.id, item]));
+
+      // =========================================================================
+      // 2. 20-DAY SCHEDULE (Fri 27 Nov 2026 – Wed 16 Dec 2026)
+      //    Each entry links directly to WATCH_MAP items (+ optional episode slice)
+      // =========================================================================
+      const SCHEDULE_DAYS = [
+        { day: 1, date: 'Fri 27 Nov', marathon: false, slots: [{ id: 'iron-man' }, { id: 'iron-man-2' }] },
+        { day: 2, date: 'Sat 28 Nov', marathon: false, slots: [{ id: 'thor' }, { id: 'cap-1' }] },
+        { day: 3, date: 'Sun 29 Nov', marathon: true, slots: [{ id: 'avengers-1' }, { id: 'iron-man-3' }, { id: 'cap-2' }] },
+        { day: 4, date: 'Mon 30 Nov', marathon: false, slots: [{ id: 'gotg-1' }, { id: 'avengers-2' }] },
+        { day: 5, date: 'Tue 1 Dec', marathon: false, slots: [{ id: 'ant-man-1' }, { id: 'cap-3' }] },
+        { day: 6, date: 'Wed 2 Dec', marathon: false, slots: [{ id: 'dr-strange-1' }, { id: 'gotg-2' }] },
+        { day: 7, date: 'Thu 3 Dec', marathon: false, slots: [{ id: 'spidey-1' }, { id: 'thor-3' }] },
+        { day: 8, date: 'Fri 4 Dec', marathon: false, slots: [{ id: 'black-panther-1' }, { id: 'infinity-war' }] },
+        { day: 9, date: 'Sat 5 Dec', marathon: false, slots: [{ id: 'ant-man-2' }, { id: 'endgame' }] },
+        { day: 10, date: 'Sun 6 Dec', marathon: true, slots: [{ id: 'spidey-2' }, { id: 'xmen-1' }, { id: 'xmen-2' }] },
+        { day: 11, date: 'Mon 7 Dec', marathon: false, slots: [{ id: 'xmen-3' }, { id: 'xmen-dofp' }] },
+        { day: 12, date: 'Tue 8 Dec', marathon: false, slots: [{ id: 'logan' }, { id: 'wandavision', episodes: [1, 2, 3, 4, 5], label: 'WandaVision (Eps 1–5)' }] },
+        { day: 13, date: 'Wed 9 Dec', marathon: false, slots: [{ id: 'wandavision', episodes: [6, 7, 8, 9], label: 'WandaVision (Eps 6–9)' }, { id: 'tfatws', episodes: [1, 2, 3], label: 'Falcon & Winter Soldier (Eps 1–3)' }] },
+        { day: 14, date: 'Thu 10 Dec', marathon: false, slots: [{ id: 'tfatws', episodes: [4, 5, 6], label: 'Falcon & Winter Soldier (Eps 4–6)' }, { id: 'loki-s1', episodes: [1, 2, 3], label: 'Loki S1 (Eps 1–3)' }] },
+        { day: 15, date: 'Fri 11 Dec', marathon: false, slots: [{ id: 'loki-s1', episodes: [4, 5, 6], label: 'Loki S1 (Eps 4–6)' }, { id: 'black-widow' }] },
+        { day: 16, date: 'Sat 12 Dec', marathon: false, slots: [{ id: 'shang-chi' }, { id: 'spidey-3' }] },
+        { day: 17, date: 'Sun 13 Dec', marathon: true, slots: [{ id: 'dr-strange-2' }, { id: 'black-panther-2' }, { id: 'loki-s2', episodes: [1, 2, 3], label: 'Loki S2 (Eps 1–3)' }] },
+        { day: 18, date: 'Mon 14 Dec', marathon: false, slots: [{ id: 'loki-s2', episodes: [4, 5, 6], label: 'Loki S2 (Eps 4–6)' }, { id: 'deadpool-wolverine' }] },
+        { day: 19, date: 'Tue 15 Dec', marathon: false, slots: [{ id: 'cap-4' }, { id: 'thunderbolts' }] },
+        { day: 20, date: 'Wed 16 Dec', marathon: false, slots: [{ id: 'f4-first-steps' }, { id: 'spidey-4' }, { id: 'endgame-encore' }] },
+      ];
+
+      // =========================================================================
+      // 3. POST-DOOMSDAY RANKED BACKLOG (10 Best Skipped Projects)
+      // =========================================================================
+      const POST_DOOMSDAY = [
+        {
+          id: 'post-1',
+          rank: 1,
+          title: 'Guardians of the Galaxy Vol. 3',
+          year: '2023',
+          tier: 'S-Tier',
+          type: 'Film',
+          blurb: "James Gunn's emotional send-off for Rocket and the original Guardians—widely regarded as the finest standalone MCU film since Endgame.",
+        },
+        {
+          id: 'post-2',
+          rank: 2,
+          title: "X-Men '97 (Seasons 1–2)",
+          year: '2024–2026',
+          tier: 'S-Tier',
+          type: 'Animated Series',
+          blurb: 'Electrifying animation, mature stakes, and pitch-perfect mutant drama that captures everything iconic about the X-Men.',
+        },
+        {
+          id: 'post-3',
+          rank: 3,
+          title: 'Daredevil: Born Again (Seasons 1–2)',
+          year: '2025–2026',
+          tier: 'S-Tier',
+          type: 'Series',
+          blurb: 'Gritty, street-level New York crime storytelling with Charlie Cox and Vincent D\'Onofrio back at the top of their game.',
+        },
+        {
+          id: 'post-4',
+          rank: 4,
+          title: 'Wonder Man',
+          year: '2026',
+          tier: 'A-Tier',
+          type: 'Series',
+          blurb: 'A sharp, witty Hollywood satire starring Yahya Abdul-Mateen II that feels refreshingly distinct from standard superhero fare.',
+        },
+        {
+          id: 'post-5',
+          rank: 5,
+          title: 'VisionQuest',
+          year: '2026',
+          tier: 'A-Tier',
+          type: 'Series',
+          blurb: "Completes the WandaVision trilogy with thoughtful sci-fi identity themes, James Spader's returning Ultron, and a huge finale twist.",
+        },
+        {
+          id: 'post-6',
+          rank: 6,
+          title: 'Werewolf by Night',
+          year: '2022',
+          tier: 'A-Tier',
+          type: 'Special Presentation',
+          blurb: 'A brisk 53-minute black-and-white homage to classic monster cinema—stylish, spooky, and completely self-contained.',
+        },
+        {
+          id: 'post-7',
+          rank: 7,
+          title: 'Agatha All Along',
+          year: '2024',
+          tier: 'A-Tier',
+          type: 'Series',
+          blurb: 'Camp, spooky, character-driven witchcraft with Kathryn Hahn leading a standout ensemble down the Witches\' Road.',
+        },
+        {
+          id: 'post-8',
+          rank: 8,
+          title: 'Hawkeye',
+          year: '2021',
+          tier: 'B+ Tier',
+          type: 'Series',
+          blurb: 'Cozy Christmas-time New York adventure with top-notch banter between Clint Barton, Kate Bishop, and Yelena Belova.',
+        },
+        {
+          id: 'post-9',
+          rank: 9,
+          title: 'Moon Knight',
+          year: '2022',
+          tier: 'B+ Tier',
+          type: 'Series',
+          blurb: 'Oscar Isaac delivers a magnetic dual performance in a psychological Egyptian mythology thriller with zero homework attached.',
+        },
+        {
+          id: 'post-10',
+          rank: 10,
+          title: 'The Punisher: One Last Kill',
+          year: '2026',
+          tier: 'B+ Tier',
+          type: 'Special Presentation',
+          blurb: 'Lean, hard-hitting one-shot showcase for Jon Bernthal\'s Frank Castle that doubles as a great companion to Spider-Man: Brand New Day.',
+        },
+      ];
+
+      // =========================================================================
+      // 4. STATE MANAGEMENT & LOCALSTORAGE PERSISTENCE
+      // =========================================================================
+      const STORAGE_KEY = 'doomsday_watch_tracker_au_v1';
+
+      function getDefaultState() {
+        return {
+          watchedItems: {}, // { [filmOrBonusId]: true }
+          watchedEpisodes: {}, // { [seriesId]: { [epNum]: true } }
+          postWatched: {}, // { [postId]: true }
+          skipCredits: false,
+          showSkipCards: true,
+          activeTab: 'checklist',
+          checklistFilter: 'all',
+          customPaceHours: 4.5,
+          expandedSeries: {}, // UI-only: { [seriesId]: true }
+          expandedRecaps: {}, // UI-only: { [skipId]: true }
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          return Object.assign(getDefaultState(), parsed);
+        } catch (err) {
+          console.error('Failed to read saved tracker state:', err);
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+
+      function saveState() {
+        try {
+          const toSave = {
+            watchedItems: state.watchedItems,
+            watchedEpisodes: state.watchedEpisodes,
+            postWatched: state.postWatched,
+            skipCredits: state.skipCredits,
+            showSkipCards: state.showSkipCards,
+            activeTab: state.activeTab,
+            checklistFilter: state.checklistFilter,
+            customPaceHours: state.customPaceHours,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (err) {
+          console.error('Failed to persist tracker state:', err);
+        }
+      }
+
+      // =========================================================================
+      // 5. UTILITY & RUNTIME CALCULATION HELPERS
+      // =========================================================================
+
+      /** Formats minutes into clean "Xh YYm" or "Ym" text */
+      function formatDuration(mins) {
+        const safe = Math.max(0, Math.round(mins));
+        const h = Math.floor(safe / 60);
+        const m = safe % 60;
+        if (h === 0) return `${m}m`;
+        return `${h}h ${String(m).padStart(2, '0')}m`;
+      }
+
+      /** Returns active minutes for an item or episode depending on Skip Credits mode */
+      function getMins(obj) {
+        return state.skipCredits ? obj.netMins : obj.fullMins;
+      }
+
+      /** Checks if a watch item (film, bonus, or series) is completely watched */
+      function isItemComplete(item) {
+        if (item.episodes) {
+          const epMap = state.watchedEpisodes[item.id] || {};
+          return item.episodes.every((ep) => Boolean(epMap[ep.num]));
+        }
+        return Boolean(state.watchedItems[item.id]);
+      }
+
+      /** Returns watched & total episode counts for a series */
+      function getSeriesProgress(item) {
+        const epMap = state.watchedEpisodes[item.id] || {};
+        let watchedCount = 0;
+        let watchedMins = 0;
+        let totalMins = 0;
+        item.episodes.forEach((ep) => {
+          const m = getMins(ep);
+          totalMins += m;
+          if (epMap[ep.num]) {
+            watchedCount += 1;
+            watchedMins += m;
+          }
+        });
+        return {
+          watchedCount,
+          totalCount: item.episodes.length,
+          watchedMins,
+          totalMins,
+          isComplete: watchedCount === item.episodes.length,
+          isPartial: watchedCount > 0 && watchedCount < item.episodes.length,
+        };
+      }
+
+      /** Returns watched minutes for any watch item (proportional for series episodes!) */
+      function getItemWatchedMins(item) {
+        if (item.episodes) {
+          return getSeriesProgress(item).watchedMins;
+        }
+        return state.watchedItems[item.id] ? getMins(item) : 0;
+      }
+
+      /** Calculates days remaining until 17 December 2026 (20 days default from 27 Nov 2026) */
+      function getDaysRemainingUntilRelease() {
+        const now = new Date();
+        // Local midnight today
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const startWindow = new Date(2026, 10, 27); // 27 Nov 2026
+        const endWindow = new Date(2026, 11, 16);   // 16 Dec 2026
+        const releaseDate = new Date(2026, 11, 17); // 17 Dec 2026
+
+        if (today >= startWindow && today <= endWindow) {
+          const diffDays = Math.round((releaseDate - today) / (1000 * 60 * 60 * 24));
+          return Math.max(1, diffDays);
+        }
+        return 20;
+      }
+
+      /** Returns the baseline start date for simulator finish-date projections */
+      function getScheduleStartDate() {
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const startWindow = new Date(2026, 10, 27);
+        const endWindow = new Date(2026, 11, 16);
+        if (today >= startWindow && today <= endWindow) {
+          return today;
+        }
+        return startWindow;
+      }
+
+      /** Aggregates global dashboard statistics */
+      function getGlobalStats() {
+        let totalMins = 0;
+        let watchedMins = 0;
+        let completedItems = 0;
+
+        WATCH_ITEMS.forEach((item) => {
+          totalMins += getMins(item);
+          watchedMins += getItemWatchedMins(item);
+          if (isItemComplete(item)) completedItems += 1;
+        });
+
+        const remainingMins = Math.max(0, totalMins - watchedMins);
+        const daysLeft = getDaysRemainingUntilRelease();
+        const dailyMinsNeeded = remainingMins > 0 ? Math.ceil(remainingMins / daysLeft) : 0;
+
+        return {
+          totalItems: WATCH_ITEMS.length,
+          completedItems,
+          remainingItems: WATCH_ITEMS.length - completedItems,
+          percent: Math.round((watchedMins / totalMins) * 100),
+          totalMins,
+          watchedMins,
+          remainingMins,
+          daysLeft,
+          dailyMinsNeeded,
+        };
+      }
+
+      // =========================================================================
+      // 6. STATE MUTATION HANDLERS (FULLY SYNCED ACROSS TABS)
+      // =========================================================================
+
+      function toggleWatchItem(id) {
+        const item = WATCH_MAP[id];
+        if (!item) return;
+
+        if (item.episodes) {
+          const allDone = isItemComplete(item);
+          const nextMap = {};
+          if (!allDone) {
+            item.episodes.forEach((ep) => {
+              nextMap[ep.num] = true;
+            });
+          }
+          state.watchedEpisodes[id] = nextMap;
+        } else {
+          state.watchedItems[id] = !state.watchedItems[id];
+        }
+        saveState();
+        renderAll();
+      }
+
+      function toggleEpisode(seriesId, epNum) {
+        if (!state.watchedEpisodes[seriesId]) {
+          state.watchedEpisodes[seriesId] = {};
+        }
+        state.watchedEpisodes[seriesId][epNum] = !state.watchedEpisodes[seriesId][epNum];
+        saveState();
+        renderAll();
+      }
+
+      function toggleScheduleSlot(slot) {
+        if (slot.episodes) {
+          if (!state.watchedEpisodes[slot.id]) {
+            state.watchedEpisodes[slot.id] = {};
+          }
+          const epMap = state.watchedEpisodes[slot.id];
+          const allSlotDone = slot.episodes.every((n) => Boolean(epMap[n]));
+          slot.episodes.forEach((n) => {
+            epMap[n] = !allSlotDone;
+          });
+        } else {
+          state.watchedItems[slot.id] = !state.watchedItems[slot.id];
+        }
+        saveState();
+        renderAll();
+      }
+
+      function isScheduleSlotComplete(slot) {
+        if (slot.episodes) {
+          const epMap = state.watchedEpisodes[slot.id] || {};
+          return slot.episodes.every((n) => Boolean(epMap[n]));
+        }
+        return Boolean(state.watchedItems[slot.id]);
+      }
+
+      function getSlotMins(slot) {
+        const item = WATCH_MAP[slot.id];
+        if (!item) return 0;
+        if (slot.episodes) {
+          return item.episodes
+            .filter((ep) => slot.episodes.includes(ep.num))
+            .reduce((sum, ep) => sum + getMins(ep), 0);
+        }
+        return getMins(item);
+      }
+
+      function toggleInfinitySagaQuickAction() {
+        const infinityItems = WATCH_ITEMS.filter((i) => i.era === 'infinity');
+        const allWatched = infinityItems.every((i) => isItemComplete(i));
+        infinityItems.forEach((i) => {
+          state.watchedItems[i.id] = !allWatched;
+        });
+        saveState();
+        renderAll();
+        showToast(
+          allWatched
+            ? 'Unmarked all 20 Infinity Saga films.'
+            : 'Marked all 20 Infinity Saga films as watched!'
+        );
+      }
+
+      function showToast(message) {
+        const toastEl = document.getElementById('toast');
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.remove('opacity-0', 'translate-y-2');
+        toastEl.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toastEl.classList.add('opacity-0', 'translate-y-2');
+          toastEl.classList.remove('opacity-100', 'translate-y-0');
+        }, 2800);
+      }
+
+      // =========================================================================
+      // 7. RENDER FUNCTIONS
+      // =========================================================================
+
+      function renderDashboard() {
+        const stats = getGlobalStats();
+
+        document.getElementById('dash-items-count').textContent = `${stats.completedItems} / ${stats.totalItems}`;
+        document.getElementById('dash-percent').textContent = `${stats.percent}%`;
+        document.getElementById('dash-progress-bar').style.width = `${stats.percent}%`;
+
+        document.getElementById('dash-total-time').textContent = formatDuration(stats.totalMins);
+        document.getElementById('dash-total-sub').textContent = `${stats.totalMins.toLocaleString('en-AU')} mins (${
+          state.skipCredits ? 'Skip Credits' : 'Full cut'
+        })`;
+
+        document.getElementById('dash-watched-time').textContent = formatDuration(stats.watchedMins);
+        document.getElementById('dash-watched-sub').textContent = `${stats.watchedMins.toLocaleString('en-AU')} mins completed`;
+
+        document.getElementById('dash-remaining-time').textContent = formatDuration(stats.remainingMins);
+        document.getElementById('dash-remaining-sub').textContent =
+          stats.remainingItems === 0 ? 'All caught up!' : `${stats.remainingItems} items left`;
+
+        document.getElementById('dash-daily-pace').textContent =
+          stats.remainingMins === 0 ? 'Done!' : `${formatDuration(stats.dailyMinsNeeded)} / day`;
+        document.getElementById('dash-days-left').textContent = `${stats.daysLeft} ${
+          stats.daysLeft === 1 ? 'day' : 'days'
+        } until 17 Dec`;
+
+        // Sync Skip Credits switch
+        const skipToggle = document.getElementById('toggle-skip-credits');
+        if (skipToggle) skipToggle.checked = state.skipCredits;
+
+        // Sync Mark Infinity Saga button label
+        const infinityItems = WATCH_ITEMS.filter((i) => i.era === 'infinity');
+        const allInfDone = infinityItems.every((i) => isItemComplete(i));
+        document.getElementById('btn-mark-infinity-text').textContent = allInfDone
+          ? 'Unmark Infinity Saga'
+          : 'Mark Infinity Saga Watched';
+      }
+
+      function renderTabs() {
+        document.querySelectorAll('.tab-btn').forEach((btn) => {
+          const active = btn.dataset.tab === state.activeTab;
+          btn.className = `tab-btn flex items-center justify-center gap-2 px-3 py-3 rounded-xl text-xs sm:text-sm font-bold transition ${
+            active
+              ? 'bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25'
+              : 'text-slate-400 hover:text-white hover:bg-slate-800/80'
+          }`;
+        });
+
+        document.querySelectorAll('.tab-panel').forEach((panel) => {
+          const isMatch = panel.id === `panel-${state.activeTab}`;
+          panel.classList.toggle('hidden', !isMatch);
+        });
+      }
+
+      function renderChecklist() {
+        // Style filter pills
+        document.querySelectorAll('.filter-pill').forEach((pill) => {
+          const active = pill.dataset.filter === state.checklistFilter;
+          pill.className = `filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition ${
+            active
+              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/50'
+              : 'bg-slate-950/70 text-slate-400 border border-slate-800 hover:text-slate-200 hover:border-slate-700'
+          }`;
+        });
+
+        const skipCardsCheckbox = document.getElementById('toggle-skip-cards');
+        if (skipCardsCheckbox) skipCardsCheckbox.checked = state.showSkipCards;
+
+        const container = document.getElementById('checklist-container');
+        const sections = [
+          {
+            era: 'infinity',
+            title: 'Part 1: The Infinity Saga',
+            subtitle: 'MCU Phases 1–3 · 20 Films + 3 Inline Recaps',
+            accent: 'from-amber-400 to-rose-400',
+          },
+          {
+            era: 'xmen',
+            title: 'Part 2: Legacy Fox X-Men',
+            subtitle: 'Classic Cast Bridge · 5 Films + 2 Inline Recaps',
+            accent: 'from-sky-400 to-indigo-400',
+          },
+          {
+            era: 'multiverse',
+            title: 'Part 3: The Multiverse Saga (Phases 4–6)',
+            subtitle: '10 Films + 4 Disney+ Series + Endgame Encore Bonus + 7 Inline Recaps',
+            accent: 'from-emerald-400 to-teal-300',
+          },
+        ];
+
+        let html = '';
+        let watchIndexMap = {};
+        let idx = 1;
+        CATALOGUE.forEach((item) => {
+          if (item.kind === 'watch') {
+            watchIndexMap[item.id] = idx++;
+          }
+        });
+
+        sections.forEach((sec) => {
+          if (
+            state.checklistFilter !== 'all' &&
+            state.checklistFilter !== 'unwatched' &&
+            state.checklistFilter !== sec.era
+          ) {
+            return;
+          }
+
+          const itemsInEra = CATALOGUE.filter((item) => {
+            if (item.era !== sec.era) return false;
+            if (item.kind === 'skip') {
+              return state.showSkipCards && state.checklistFilter !== 'unwatched';
+            }
+            if (state.checklistFilter === 'unwatched') {
+              return !isItemComplete(item);
+            }
+            return true;
+          });
+
+          if (itemsInEra.length === 0) return;
+
+          const eraWatches = WATCH_ITEMS.filter((i) => i.era === sec.era);
+          const eraDone = eraWatches.filter((i) => isItemComplete(i)).length;
+
+          html += `
+            <div class="space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1 pb-2 border-b border-slate-800/90">
+                <div>
+                  <h2 class="text-lg sm:text-xl font-black text-transparent bg-clip-text bg-gradient-to-r ${sec.accent}">
+                    ${sec.title}
+                  </h2>
+                  <p class="text-xs text-slate-400">${sec.subtitle}</p>
+                </div>
+                <span class="text-xs font-bold text-slate-300 bg-slate-900 border border-slate-800 px-2.5 py-1 rounded-lg self-start sm:self-auto">
+                  ${eraDone} / ${eraWatches.length} Watched
+                </span>
+              </div>
+              <div class="space-y-2.5">
+          `;
+
+          itemsInEra.forEach((item) => {
+            if (item.kind === 'skip') {
+              const isOpen = Boolean(state.expandedRecaps[item.id]);
+              html += `
+                <div class="rounded-2xl bg-amber-950/15 border border-amber-500/25 overflow-hidden transition">
+                  <button
+                    type="button"
+                    data-recap-toggle="${item.id}"
+                    class="w-full flex items-center justify-between gap-3 px-4 py-3 text-left hover:bg-amber-500/5 transition"
+                  >
+                    <div class="flex items-center gap-2.5 min-w-0">
+                      <span class="px-2 py-0.5 rounded-md bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-extrabold tracking-wider uppercase shrink-0">
+                        Skip &amp; Read
+                      </span>
+                      <span class="text-xs sm:text-sm font-bold text-amber-100/90 truncate">${item.title}</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 text-amber-300/80 text-xs font-semibold shrink-0">
+                      <span class="hidden sm:inline">${isOpen ? 'Hide recap' : 'Read recap'}</span>
+                      <svg class="w-4 h-4 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </button>
+                  ${
+                    isOpen
+                      ? `<div class="px-4 pb-4 pt-1 border-t border-amber-500/15 text-xs sm:text-sm text-slate-300 leading-relaxed">
+                          <span class="text-amber-300 font-semibold">Spoiler-light essentials: </span>${item.recap}
+                        </div>`
+                      : ''
+                  }
+                </div>
+              `;
+              return;
+            }
+
+            // WATCH ITEM (Film, Series, or Bonus)
+            const done = isItemComplete(item);
+            const mins = getMins(item);
+            const seriesProg = item.episodes ? getSeriesProgress(item) : null;
+            const isSeriesOpen = Boolean(state.expandedSeries[item.id]);
+            const badgeStyle =
+              item.mediaType === 'Series'
+                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                : item.mediaType === 'Bonus'
+                ? 'bg-rose-500/15 text-rose-300 border-rose-500/35'
+                : 'bg-slate-800 text-slate-300 border-slate-700';
+
+            html += `
+              <div class="rounded-2xl border transition ${
+                done
+                  ? 'bg-emerald-950/15 border-emerald-500/30'
+                  : 'bg-slate-900/80 border-slate-800/90 hover:border-slate-700'
+              }">
+                <div class="p-3.5 sm:p-4 flex items-start gap-3.5">
+                  <!-- Tappable Custom Checkbox -->
+                  <button
+                    type="button"
+                    data-toggle-item="${item.id}"
+                    aria-label="Toggle ${item.title}"
+                    class="mt-0.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition active:scale-90 ${
+                      done
+                        ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+                        : seriesProg && seriesProg.isPartial
+                        ? 'bg-emerald-500/25 border-emerald-400 text-emerald-300'
+                        : 'bg-slate-950 border-slate-600 hover:border-emerald-400'
+                    }"
+                  >
+                    ${
+                      done
+                        ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                        : seriesProg && seriesProg.isPartial
+                        ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14"/></svg>'
+                        : ''
+                    }
+                  </button>
+
+                  <!-- Details -->
+                  <div class="flex-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-[11px] font-bold text-slate-500">#${watchIndexMap[item.id]}</span>
+                      <button
+                        type="button"
+                        data-toggle-item="${item.id}"
+                        class="text-left text-sm sm:text-base font-bold transition ${
+                          done ? 'text-slate-400 line-through decoration-emerald-500/70' : 'text-white hover:text-emerald-300'
+                        }"
+                      >
+                        ${item.title}
+                      </button>
+                      <span class="text-xs font-medium text-slate-500">(${item.year})</span>
+                      <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider ${badgeStyle}">
+                        ${item.mediaType}${item.episodes ? ` · ${item.episodes.length} eps` : ''}
+                      </span>
+                    </div>
+
+                    <p class="text-xs sm:text-sm text-slate-400 mt-1 leading-relaxed">${item.reason}</p>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-2.5">
+                      <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-800 text-slate-300 font-semibold">
+                          <svg class="w-3.5 h-3.5 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                          </svg>
+                          ${formatDuration(mins)}
+                        </span>
+                        ${
+                          seriesProg
+                            ? `<span class="px-2.5 py-1 rounded-lg bg-slate-950/90 border border-slate-800 text-xs font-semibold ${
+                                seriesProg.isComplete
+                                  ? 'text-emerald-400'
+                                  : seriesProg.isPartial
+                                  ? 'text-amber-300'
+                                  : 'text-slate-400'
+                              }">
+                                ${seriesProg.watchedCount} / ${seriesProg.totalCount} eps watched (${formatDuration(
+                                seriesProg.watchedMins
+                              )})
+                              </span>`
+                            : ''
+                        }
+                      </div>
+
+                      ${
+                        item.episodes
+                          ? `<button
+                              type="button"
+                              data-expand-series="${item.id}"
+                              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-emerald-300 transition"
+                            >
+                              <span>${isSeriesOpen ? 'Hide Episodes' : 'Tick Individual Episodes'}</span>
+                              <svg class="w-3.5 h-3.5 transition-transform ${isSeriesOpen ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                              </svg>
+                            </button>`
+                          : ''
+                      }
+                    </div>
+                  </div>
+                </div>
+
+                ${
+                  item.episodes && isSeriesOpen
+                    ? `<div class="px-4 pb-4 pt-2 border-t border-slate-800/80 bg-slate-950/50 rounded-b-2xl">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                          ${item.episodes
+                            .map((ep) => {
+                              const epChecked = Boolean((state.watchedEpisodes[item.id] || {})[ep.num]);
+                              return `
+                                <button
+                                  type="button"
+                                  data-toggle-ep="${item.id}::${ep.num}"
+                                  class="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl border text-left transition ${
+                                    epChecked
+                                      ? 'bg-emerald-500/10 border-emerald-500/35 text-slate-300'
+                                      : 'bg-slate-900/90 border-slate-800 hover:border-slate-700 text-slate-200'
+                                  }"
+                                >
+                                  <div class="flex items-center gap-2.5 min-w-0">
+                                    <span class="w-4 h-4 rounded flex items-center justify-center border shrink-0 ${
+                                      epChecked
+                                        ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+                                        : 'border-slate-600 bg-slate-950'
+                                    }">
+                                      ${
+                                        epChecked
+                                          ? '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                                          : ''
+                                      }
+                                    </span>
+                                    <span class="text-xs font-medium truncate ${epChecked ? 'line-through text-slate-400' : ''}">
+                                      <strong class="text-emerald-400/90">Ep ${ep.num}:</strong> ${ep.title}
+                                    </span>
+                                  </div>
+                                  <span class="text-[11px] font-semibold text-slate-400 shrink-0">${getMins(ep)}m</span>
+                                </button>
+                              `;
+                            })
+                            .join('')}
+                        </div>
+                      </div>`
+                    : ''
+                }
+              </div>
+            `;
+          });
+
+          html += '</div></div>';
+        });
+
+        if (!html) {
+          html = `
+            <div class="rounded-2xl bg-slate-900/80 border border-emerald-500/30 p-8 text-center">
+              <div class="text-2xl font-black text-emerald-400 mb-1">All Caught Up!</div>
+              <p class="text-sm text-slate-400">No unwatched items match this filter. You're ready for Avengers: Doomsday!</p>
+            </div>
+          `;
+        }
+
+        container.innerHTML = html;
+      }
+
+      function renderSchedule() {
+        const container = document.getElementById('schedule-container');
+        let completedDays = 0;
+
+        const html = SCHEDULE_DAYS.map((dayObj) => {
+          const dayDone = dayObj.slots.every((s) => isScheduleSlotComplete(s));
+          if (dayDone) completedDays += 1;
+          const totalDayMins = dayObj.slots.reduce((sum, s) => sum + getSlotMins(s), 0);
+
+          return `
+            <div class="rounded-2xl border p-4 transition flex flex-col justify-between ${
+              dayDone
+                ? 'bg-emerald-950/20 border-emerald-500/40'
+                : 'bg-slate-900/80 border-slate-800/90'
+            }">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/80">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${
+                      dayDone
+                        ? 'bg-emerald-500 text-slate-950'
+                        : 'bg-slate-800 text-white'
+                    }">
+                      Day ${dayObj.day}
+                    </span>
+                    <span class="text-sm font-bold text-slate-200">${dayObj.date}</span>
+                    ${
+                      dayObj.marathon
+                        ? '<span class="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-300 text-[10px] font-bold uppercase tracking-wide">Sunday Marathon</span>'
+                        : ''
+                    }
+                  </div>
+                  <span class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 rounded-lg">
+                    ${formatDuration(totalDayMins)}
+                  </span>
+                </div>
+
+                <div class="space-y-2">
+                  ${dayObj.slots
+                    .map((slot, slotIdx) => {
+                      const item = WATCH_MAP[slot.id];
+                      const checked = isScheduleSlotComplete(slot);
+                      const slotMins = getSlotMins(slot);
+                      const label = slot.label || item.title;
+
+                      // Check partial episode progress on a series slice
+                      let partialText = '';
+                      if (slot.episodes && !checked) {
+                        const epMap = state.watchedEpisodes[slot.id] || {};
+                        const partialCount = slot.episodes.filter((n) => Boolean(epMap[n])).length;
+                        if (partialCount > 0) {
+                          partialText = `<span class="text-[10px] font-bold text-amber-300 ml-1">(${partialCount}/${slot.episodes.length} eps)</span>`;
+                        }
+                      }
+
+                      return `
+                        <button
+                          type="button"
+                          data-schedule-slot="${dayObj.day}::${slotIdx}"
+                          class="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl border text-left transition active:scale-[0.99] ${
+                            checked
+                              ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-400'
+                              : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-700 text-slate-200'
+                          }"
+                        >
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
+                              checked
+                                ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+                                : 'bg-slate-900 border-slate-600'
+                            }">
+                              ${
+                                checked
+                                  ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                                  : ''
+                              }
+                            </span>
+                            <span class="text-xs sm:text-sm font-semibold truncate ${checked ? 'line-through' : ''}">
+                              ${label}${partialText}
+                            </span>
+                          </div>
+                          <span class="text-xs font-semibold text-slate-400 shrink-0">${formatDuration(slotMins)}</span>
+                        </button>
+                      `;
+                    })
+                    .join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        container.innerHTML = html;
+        document.getElementById('schedule-days-done').textContent = `${completedDays} / ${SCHEDULE_DAYS.length}`;
+      }
+
+      function renderRuntimeTab() {
+        const categories = [
+          {
+            key: 'infinity',
+            label: 'Infinity Saga',
+            desc: '20 Films',
+            items: WATCH_ITEMS.filter((i) => i.era === 'infinity'),
+            barColor: 'from-amber-400 to-rose-500',
+            textAccent: 'text-amber-300',
+            borderAccent: 'border-amber-500/25',
+          },
+          {
+            key: 'xmen',
+            label: 'Legacy Fox X-Men',
+            desc: '5 Films',
+            items: WATCH_ITEMS.filter((i) => i.era === 'xmen'),
+            barColor: 'from-sky-400 to-indigo-500',
+            textAccent: 'text-sky-300',
+            borderAccent: 'border-sky-500/25',
+          },
+          {
+            key: 'mv-films',
+            label: 'Multiverse Films + Encore',
+            desc: '10 Films + 10m Bonus',
+            items: WATCH_ITEMS.filter((i) => i.era === 'multiverse' && i.mediaType !== 'Series'),
+            barColor: 'from-rose-400 to-fuchsia-500',
+            textAccent: 'text-rose-300',
+            borderAccent: 'border-rose-500/25',
+          },
+          {
+            key: 'mv-series',
+            label: 'Disney+ Series',
+            desc: '4 Seasons (27 Episodes)',
+            items: WATCH_ITEMS.filter((i) => i.mediaType === 'Series'),
+            barColor: 'from-emerald-400 to-teal-500',
+            textAccent: 'text-emerald-300',
+            borderAccent: 'border-emerald-500/25',
+          },
+        ];
+
+        const globalStats = getGlobalStats();
+
+        // 1. Render Category Cards
+        document.getElementById('runtime-cards-container').innerHTML = categories
+          .map((cat) => {
+            const fullTotal = cat.items.reduce((s, i) => s + i.fullMins, 0);
+            const netTotal = cat.items.reduce((s, i) => s + i.netMins, 0);
+            const activeTotal = state.skipCredits ? netTotal : fullTotal;
+            const watched = cat.items.reduce((s, i) => s + getItemWatchedMins(i), 0);
+            const pct = activeTotal > 0 ? Math.round((watched / activeTotal) * 100) : 0;
+
+            return `
+              <div class="rounded-2xl bg-slate-900/80 border ${cat.borderAccent} p-4 sm:p-5">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider ${cat.textAccent}">${cat.label}</div>
+                    <div class="text-xs text-slate-400 mt-0.5">${cat.desc}</div>
+                  </div>
+                  <span class="text-xs font-bold px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-800 text-slate-300">
+                    ${pct}% done
+                  </span>
+                </div>
+
+                <div class="mt-3 flex items-baseline gap-2.5">
+                  <span class="text-2xl font-black text-white">${formatDuration(activeTotal)}</span>
+                  <span class="text-xs text-slate-400">
+                    (${state.skipCredits ? `Full: ${formatDuration(fullTotal)}` : `Net: ${formatDuration(netTotal)}`})
+                  </span>
+                </div>
+
+                <div class="w-full h-2 bg-slate-950 rounded-full overflow-hidden mt-3 border border-slate-800">
+                  <div class="h-full bg-gradient-to-r ${cat.barColor} transition-all duration-500" style="width: ${pct}%"></div>
+                </div>
+                <div class="flex justify-between text-[11px] text-slate-400 mt-1.5">
+                  <span>Watched: ${formatDuration(watched)}</span>
+                  <span>Left: ${formatDuration(Math.max(0, activeTotal - watched))}</span>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // 2. Render Relative Bar Chart
+        document.getElementById('chart-mode-badge').textContent = state.skipCredits
+          ? 'Skip Credits Mode (89h 00m total)'
+          : 'Full Runtime Mode (96h 35m total)';
+
+        document.getElementById('runtime-bars-container').innerHTML = categories
+          .map((cat) => {
+            const activeTotal = cat.items.reduce((s, i) => s + getMins(i), 0);
+            const watched = cat.items.reduce((s, i) => s + getItemWatchedMins(i), 0);
+            const sharePct = Math.round((activeTotal / globalStats.totalMins) * 100);
+            const watchedWithinShare = activeTotal > 0 ? Math.round((watched / activeTotal) * 100) : 0;
+
+            return `
+              <div>
+                <div class="flex items-center justify-between text-xs sm:text-sm mb-1.5">
+                  <span class="font-bold text-slate-200">${cat.label}</span>
+                  <span class="text-slate-400 font-semibold">${formatDuration(activeTotal)} · <span class="text-white">${sharePct}%</span> of total</span>
+                </div>
+                <div class="w-full h-5 bg-slate-950 rounded-lg overflow-hidden border border-slate-800 p-0.5">
+                  <div class="h-full rounded-md bg-slate-800/90 relative overflow-hidden" style="width: ${sharePct}%">
+                    <div class="absolute inset-y-0 left-0 bg-gradient-to-r ${cat.barColor} opacity-95 transition-all duration-500" style="width: ${watchedWithinShare}%"></div>
+                    <div class="absolute inset-0 bg-gradient-to-r ${cat.barColor} opacity-25"></div>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        // 3. Update Custom Pace Simulator
+        renderPaceSimulator();
+      }
+
+      function renderPaceSimulator() {
+        const stats = getGlobalStats();
+        const hrsPerDay = Number(state.customPaceHours) || 4.5;
+        const minsPerDay = hrsPerDay * 60;
+
+        document.getElementById('sim-slider').value = hrsPerDay;
+        document.getElementById('sim-hours-display').textContent = hrsPerDay.toFixed(1).replace(/\.0$/, '');
+        document.getElementById('sim-rem-note').textContent = `Based on ${formatDuration(stats.remainingMins)} left`;
+
+        const verdictCard = document.getElementById('sim-verdict-card');
+        const verdictTitle = document.getElementById('sim-verdict-title');
+        const verdictDetail = document.getElementById('sim-verdict-detail');
+
+        if (stats.remainingMins === 0) {
+          document.getElementById('sim-days-needed').textContent = '0 days';
+          document.getElementById('sim-finish-date').textContent = 'Finished!';
+          verdictCard.className = 'rounded-xl bg-emerald-950/30 border border-emerald-500/40 p-4';
+          verdictTitle.className = 'text-lg font-extrabold text-emerald-300 mt-1';
+          verdictTitle.textContent = 'Ready for Opening Day';
+          verdictDetail.textContent = 'You have completed every single item on the road to Doomsday.';
+          return;
+        }
+
+        const daysNeeded = Math.ceil(stats.remainingMins / minsPerDay);
+        document.getElementById('sim-days-needed').textContent = `${daysNeeded} ${daysNeeded === 1 ? 'day' : 'days'}`;
+
+        const startDate = getScheduleStartDate();
+        const finishDate = new Date(startDate);
+        finishDate.setDate(startDate.getDate() + Math.max(0, daysNeeded - 1));
+        const formattedFinish = finishDate.toLocaleDateString('en-AU', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+        document.getElementById('sim-finish-date').textContent = formattedFinish;
+
+        const releaseCutoff = new Date(2026, 11, 16); // Must finish by Wed 16 Dec to be ready for 17 Dec
+        if (finishDate <= releaseCutoff) {
+          const bufferDays = Math.round((releaseCutoff - finishDate) / (1000 * 60 * 60 * 24));
+          verdictCard.className = 'rounded-xl bg-emerald-950/30 border border-emerald-500/40 p-4';
+          verdictTitle.className = 'text-lg font-extrabold text-emerald-300 mt-1';
+          verdictTitle.textContent = 'On Track for 17 Dec!';
+          verdictDetail.textContent =
+            bufferDays === 0
+              ? 'Finishes right on 16 Dec — just in time for opening day!'
+              : `Finishes with ${bufferDays} spare ${bufferDays === 1 ? 'day' : 'days'} before release.`;
+        } else {
+          const daysOver = Math.round((finishDate - releaseCutoff) / (1000 * 60 * 60 * 24));
+          const extraMinsNeeded = Math.max(1, stats.dailyMinsNeeded - minsPerDay);
+          verdictCard.className = 'rounded-xl bg-rose-950/25 border border-rose-500/35 p-4';
+          verdictTitle.className = 'text-lg font-extrabold text-rose-300 mt-1';
+          verdictTitle.textContent = `${daysOver} ${daysOver === 1 ? 'Day' : 'Days'} Past Release`;
+          verdictDetail.textContent = `Need +${formatDuration(extraMinsNeeded)}/day to finish by 16 Dec.`;
+        }
+      }
+
+      function renderPostDoomsday() {
+        const container = document.getElementById('post-container');
+        let doneCount = 0;
+
+        const html = POST_DOOMSDAY.map((item) => {
+          const checked = Boolean(state.postWatched[item.id]);
+          if (checked) doneCount += 1;
+
+          const tierStyle =
+            item.tier === 'S-Tier'
+              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40'
+              : item.tier === 'A-Tier'
+              ? 'bg-amber-500/20 text-amber-300 border-amber-400/40'
+              : 'bg-sky-500/20 text-sky-300 border-sky-400/40';
+
+          return `
+            <button
+              type="button"
+              data-post-toggle="${item.id}"
+              class="w-full text-left rounded-2xl border p-4 flex items-start gap-3.5 transition active:scale-[0.995] ${
+                checked
+                  ? 'bg-emerald-950/15 border-emerald-500/35'
+                  : 'bg-slate-900/80 border-slate-800/90 hover:border-slate-700'
+              }"
+            >
+              <!-- Rank Badge -->
+              <div class="w-8 h-8 rounded-xl bg-slate-950 border border-slate-800 flex items-center justify-center text-sm font-black text-slate-300 shrink-0 mt-0.5">
+                #${item.rank}
+              </div>
+
+              <!-- Checkbox -->
+              <div class="mt-1.5 w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 transition ${
+                checked
+                  ? 'bg-emerald-500 border-emerald-400 text-slate-950'
+                  : 'bg-slate-950 border-slate-600'
+              }">
+                ${
+                  checked
+                    ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>'
+                    : ''
+                }
+              </div>
+
+              <!-- Info -->
+              <div class="flex-1 min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="text-sm sm:text-base font-bold ${
+                    checked ? 'text-slate-400 line-through decoration-emerald-500/70' : 'text-white'
+                  }">
+                    ${item.title}
+                  </span>
+                  <span class="text-xs text-slate-500">(${item.year})</span>
+                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wider ${tierStyle}">
+                    ${item.tier}
+                  </span>
+                  <span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[10px] font-semibold">
+                    ${item.type}
+                  </span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-400 mt-1.5 leading-relaxed">${item.blurb}</p>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        container.innerHTML = html;
+        document.getElementById('post-done-count').textContent = `${doneCount} / ${POST_DOOMSDAY.length}`;
+      }
+
+      function renderAll() {
+        renderDashboard();
+        renderTabs();
+        renderChecklist();
+        renderSchedule();
+        renderRuntimeTab();
+        renderPostDoomsday();
+      }
+
+      // =========================================================================
+      // 8. EVENT BINDINGS
+      // =========================================================================
+
+      // Navigation tabs
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          saveState();
+          renderTabs();
+        });
+      });
+
+      // Checklist filter pills
+      document.querySelectorAll('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.checklistFilter = pill.dataset.filter;
+          saveState();
+          renderChecklist();
+        });
+      });
+
+      // Skip Intros & Credits toggle
+      document.getElementById('toggle-skip-credits').addEventListener('change', (e) => {
+        state.skipCredits = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      // Show/Hide SKIP & READ cards toggle
+      document.getElementById('toggle-skip-cards').addEventListener('change', (e) => {
+        state.showSkipCards = e.target.checked;
+        saveState();
+        renderChecklist();
+      });
+
+      // Delegated clicks inside Checklist
+      document.getElementById('checklist-container').addEventListener('click', (e) => {
+        const recapBtn = e.target.closest('[data-recap-toggle]');
+        if (recapBtn) {
+          const id = recapBtn.dataset.recapToggle;
+          state.expandedRecaps[id] = !state.expandedRecaps[id];
+          renderChecklist();
+          return;
+        }
+
+        const expandSeriesBtn = e.target.closest('[data-expand-series]');
+        if (expandSeriesBtn) {
+          const id = expandSeriesBtn.dataset.expandSeries;
+          state.expandedSeries[id] = !state.expandedSeries[id];
+          renderChecklist();
+          return;
+        }
+
+        const epBtn = e.target.closest('[data-toggle-ep]');
+        if (epBtn) {
+          const [seriesId, epNumStr] = epBtn.dataset.toggleEp.split('::');
+          toggleEpisode(seriesId, Number(epNumStr));
+          return;
+        }
+
+        const itemBtn = e.target.closest('[data-toggle-item]');
+        if (itemBtn) {
+          toggleWatchItem(itemBtn.dataset.toggleItem);
+        }
+      });
+
+      // Delegated clicks inside 20-Day Schedule
+      document.getElementById('schedule-container').addEventListener('click', (e) => {
+        const slotBtn = e.target.closest('[data-schedule-slot]');
+        if (!slotBtn) return;
+        const [dayStr, slotIdxStr] = slotBtn.dataset.scheduleSlot.split('::');
+        const dayObj = SCHEDULE_DAYS.find((d) => d.day === Number(dayStr));
+        if (!dayObj) return;
+        const slot = dayObj.slots[Number(slotIdxStr)];
+        if (slot) toggleScheduleSlot(slot);
+      });
+
+      // Custom Pace Simulator slider
+      document.getElementById('sim-slider').addEventListener('input', (e) => {
+        state.customPaceHours = Number(e.target.value);
+        saveState();
+        renderPaceSimulator();
+      });
+
+      // Delegated clicks inside Post-Doomsday Backlog
+      document.getElementById('post-container').addEventListener('click', (e) => {
+        const postBtn = e.target.closest('[data-post-toggle]');
+        if (!postBtn) return;
+        const id = postBtn.dataset.postToggle;
+        state.postWatched[id] = !state.postWatched[id];
+        saveState();
+        renderPostDoomsday();
+      });
+
+      // Quick Action: Mark Infinity Saga Watched
+      document.getElementById('btn-mark-infinity').addEventListener('click', toggleInfinitySagaQuickAction);
+
+      // Reset Confirmation Modal
+      const resetModal = document.getElementById('reset-modal');
+      function openResetModal() {
+        resetModal.classList.remove('hidden');
+        resetModal.classList.add('flex');
+      }
+      function closeResetModal() {
+        resetModal.classList.add('hidden');
+        resetModal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-reset-open').addEventListener('click', openResetModal);
+      document.getElementById('btn-reset-cancel').addEventListener('click', closeResetModal);
+      resetModal.addEventListener('click', (e) => {
+        if (e.target === resetModal) closeResetModal();
+      });
+      document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+        const keepTab = state.activeTab;
+        state = getDefaultState();
+        state.activeTab = keepTab;
+        saveState();
+        closeResetModal();
+        renderAll();
+        showToast('All watch progress has been reset.');
+      });
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
