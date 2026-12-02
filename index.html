@@ -25,6 +25,10 @@
               500: '#10b981',
               600: '#059669',
             },
+            imdb: {
+              yellow: '#F5C518',
+              ink: '#0A0A0A',
+            },
           },
         },
       },
@@ -53,7 +57,7 @@
             Road to <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 via-teal-300 to-amber-300">Avengers: Doomsday</span>
           </h1>
           <p class="text-slate-400 text-sm sm:text-base mt-1.5 max-w-2xl">
-            Complete release-order rewatch tracker with inline spoiler-light recaps, synced 20-day schedule, and live runtime pacing.
+            Complete release-order rewatch tracker with IMDb ratings, inline spoiler-light recaps, synced 20-day schedule, and live runtime pacing.
           </p>
         </div>
 
@@ -90,7 +94,7 @@
     >
       <!-- Progress Row + Skip Intros Toggle -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
-        <div class="flex items-baseline gap-2.5">
+        <div class="flex flex-wrap items-baseline gap-2.5">
           <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Overall Completion</span>
           <span id="dash-items-count" class="text-lg sm:text-xl font-extrabold text-white">0 / 40</span>
           <span class="text-xs text-slate-400">Watch Items</span>
@@ -101,7 +105,7 @@
         <label class="inline-flex items-center gap-2.5 cursor-pointer select-none py-1">
           <span class="text-xs sm:text-sm font-medium text-slate-300">
             Skip Intros &amp; Credits
-            <span class="text-emerald-400 font-semibold">(saves 7h 35m)</span>
+            <span id="skip-savings-label" class="text-emerald-400 font-semibold">(saves 7h 35m)</span>
           </span>
           <div class="relative">
             <input id="toggle-skip-credits" type="checkbox" class="sr-only peer" />
@@ -202,20 +206,50 @@
     <!-- TAB 1: CHECKLIST                                                    -->
     <!-- =================================================================== -->
     <main id="panel-checklist" class="tab-panel space-y-5">
-      <!-- Filter Pills & Recap Toggle -->
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5">
-        <div class="flex flex-wrap items-center gap-2" id="filter-pills">
-          <button type="button" data-filter="all" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">All</button>
-          <button type="button" data-filter="unwatched" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Unwatched</button>
-          <button type="button" data-filter="infinity" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Infinity Saga</button>
-          <button type="button" data-filter="xmen" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Legacy X-Men</button>
-          <button type="button" data-filter="multiverse" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Multiverse Saga</button>
+      <!-- Filter Bar, Search, Recap Toggle & IMDb Badge Legend -->
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <!-- Era & Status Filter Pills -->
+          <div class="flex flex-wrap items-center gap-2" id="filter-pills">
+            <button type="button" data-filter="all" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">All</button>
+            <button type="button" data-filter="unwatched" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Unwatched</button>
+            <button type="button" data-filter="watched" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Watched</button>
+            <button type="button" data-filter="infinity" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Infinity Saga</button>
+            <button type="button" data-filter="xmen" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Legacy X-Men</button>
+            <button type="button" data-filter="multiverse" class="filter-pill px-3.5 py-2 rounded-xl text-xs font-bold transition">Multiverse Saga</button>
+          </div>
+
+          <!-- Search Box -->
+          <div class="relative w-full md:w-56 shrink-0">
+            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 103.5 10.5a7.5 7.5 0 0013.15 6.15z" />
+            </svg>
+            <input
+              id="checklist-search"
+              type="search"
+              placeholder="Search titles..."
+              aria-label="Search checklist titles"
+              class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-950/90 border border-slate-800 focus:border-emerald-500/60 focus:outline-none text-xs text-slate-100 placeholder-slate-500 transition"
+            />
+          </div>
         </div>
 
-        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none px-1">
-          <input id="toggle-skip-cards" type="checkbox" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" checked />
-          <span class="text-xs font-semibold text-amber-300/90">Show Skipped Cards &amp; Recaps</span>
-        </label>
+        <!-- Secondary Row: IMDb Legend + Skipped Cards Toggle -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-slate-800/70">
+          <!-- IMDb Score Badge Legend -->
+          <div class="inline-flex items-center gap-2 text-xs text-slate-400">
+            <span
+              class="inline-flex items-center justify-center bg-[#F5C518] text-[#0A0A0A] font-black text-[10px] leading-none px-1.5 h-[20px] rounded-[4px] tracking-tight shadow-sm shadow-black/40 shrink-0 select-none"
+              aria-hidden="true"
+            >IMDb</span>
+            <span>Yellow box = IMDb rating <span class="text-slate-300 font-semibold">(/10)</span></span>
+          </div>
+
+          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="toggle-skip-cards" type="checkbox" class="w-4 h-4 rounded accent-amber-500 cursor-pointer" checked />
+            <span class="text-xs font-semibold text-amber-300/90">Show Skipped Cards &amp; Recaps</span>
+          </label>
+        </div>
       </div>
 
       <!-- Checklist Dynamic Container -->
@@ -233,8 +267,14 @@
             Fri 27 Nov to Wed 16 Dec 2026 — synced directly with your main Checklist and individual Disney+ episodes.
           </p>
         </div>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold shrink-0">
-          <span id="schedule-days-done">0 / 20</span> Days Completed
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div class="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span class="inline-flex items-center justify-center bg-[#F5C518] text-[#0A0A0A] font-black text-[10px] leading-none px-1.5 h-[19px] rounded-[4px] tracking-tight shadow-sm shadow-black/40 select-none">IMDb</span>
+            <span>/10</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold">
+            <span id="schedule-days-done">0 / 20</span> Days Completed
+          </div>
         </div>
       </div>
 
@@ -321,7 +361,7 @@
           <div class="rounded-xl bg-slate-950/80 border border-slate-800 p-4">
             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Projected Finish Date</div>
             <div id="sim-finish-date" class="text-2xl font-black text-emerald-300 mt-1">18 Dec 2026</div>
-            <div class="text-xs text-slate-400 mt-1">Starting from 27 Nov 2026</div>
+            <div id="sim-start-note" class="text-xs text-slate-400 mt-1">Starting from today</div>
           </div>
 
           <div id="sim-verdict-card" class="rounded-xl bg-slate-950/80 border border-slate-800 p-4">
@@ -344,8 +384,14 @@
             Not required homework before 17 December, but genuinely brilliant standalone series and films worth ticking off afterwards.
           </p>
         </div>
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold shrink-0">
-          <span id="post-done-count">0 / 10</span> Backlog Watched
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <div class="inline-flex items-center gap-1.5 text-[11px] text-slate-400">
+            <span class="inline-flex items-center justify-center bg-[#F5C518] text-[#0A0A0A] font-black text-[10px] leading-none px-1.5 h-[19px] rounded-[4px] tracking-tight shadow-sm shadow-black/40 select-none">IMDb</span>
+            <span>/10</span>
+          </div>
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
+            <span id="post-done-count">0 / 10</span> Backlog Watched
+          </div>
         </div>
       </div>
 
@@ -407,6 +453,7 @@
       // =========================================================================
       // 1. COMPLETE RELEASE-ORDER DATA CATALOGUE
       //    40 Watch Items = 35 Films + 4 Disney+ Seasons + 1 Endgame Encore Bonus
+      //    Exact IDs preserved for 100% localStorage compatibility.
       //    Full Runtime = 5,795 mins (96h 35m)
       //    Net Runtime (Skip Intros/Credits) = 5,340 mins (89h 00m, saves 7h 35m)
       // =========================================================================
@@ -419,6 +466,7 @@
           mediaType: 'Film',
           title: 'Iron Man',
           year: '2008',
+          imdb: '7.9',
           fullMins: 126,
           netMins: 118,
           reason: 'Defines Tony Stark and the foundation of the MCU.',
@@ -428,10 +476,10 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'infinity',
-          title: "The Incredible Hulk (2008)",
+          title: 'The Incredible Hulk (2008)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "Edward Norton was recast with Mark Ruffalo, Marvel soft-rebooted Bruce Banner for The Avengers (which re-explains his origin naturally), and almost the entire film was shelved for over 15 years due to Universal distribution rights.",
+            'Edward Norton was recast with Mark Ruffalo, Marvel soft-rebooted Bruce Banner for The Avengers (which re-explains his origin naturally), and almost the entire film was shelved for over 15 years due to Universal distribution rights.',
           recap:
             "Scientist Bruce Banner turns into the Hulk whenever his heart rate spikes after a botched gamma experiment. US Army General Thaddeus Ross (later recast as Harrison Ford and elected US President in Captain America: Brave New World) obsessively hunts Banner, destroying his relationship with his daughter Betty. During the chase, Banner's gamma-irradiated blood drips into an open wound on a scientist named Dr Samuel Sterns, mutating his brain and setting up his eventual return as a scheming villain in Brave New World.",
         },
@@ -442,6 +490,7 @@
           mediaType: 'Film',
           title: 'Iron Man 2',
           year: '2010',
+          imdb: '6.9',
           fullMins: 124,
           netMins: 116,
           reason: 'Introduces Black Widow and War Machine.',
@@ -453,6 +502,7 @@
           mediaType: 'Film',
           title: 'Thor',
           year: '2011',
+          imdb: '7.0',
           fullMins: 115,
           netMins: 107,
           reason: 'Essential origin for Thor and Loki.',
@@ -464,6 +514,7 @@
           mediaType: 'Film',
           title: 'Captain America: The First Avenger',
           year: '2011',
+          imdb: '6.9',
           fullMins: 124,
           netMins: 116,
           reason: 'Builds Steve Rogers, Peggy Carter, and Bucky Barnes.',
@@ -475,6 +526,7 @@
           mediaType: 'Film',
           title: 'The Avengers',
           year: '2012',
+          imdb: '8.0',
           fullMins: 143,
           netMins: 135,
           reason: "Assembles the founding team and kicks off Loki's broader arc.",
@@ -486,6 +538,7 @@
           mediaType: 'Film',
           title: 'Iron Man 3',
           year: '2013',
+          imdb: '7.1',
           fullMins: 130,
           netMins: 122,
           reason: "Deepens Tony Stark's post-Avengers trauma and arc.",
@@ -495,10 +548,10 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'infinity',
-          title: "Thor: The Dark World (2013)",
+          title: 'Thor: The Dark World (2013)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "Widely considered one of the weakest Infinity Saga entries, its plot barely ripples forward, and Avengers: Endgame literally recaps its only major lore point (the Reality Stone) in a quick comedy montage.",
+            'Widely considered one of the weakest Infinity Saga entries, its plot barely ripples forward, and Avengers: Endgame literally recaps its only major lore point (the Reality Stone) in a quick comedy montage.',
           recap:
             "Jane Foster accidentally absorbs a volatile red liquid called the Aether, which is actually the Reality Stone (later entrusted to the Collector). Dark Elves invade Asgard and kill Thor's mother, Frigga—a key grief beat that pays off in Endgame. Loki helps Thor stop the invasion, fakes his own death, and secretly banishes Odin to take Asgard's throne in disguise.",
         },
@@ -509,6 +562,7 @@
           mediaType: 'Film',
           title: 'Captain America: The Winter Soldier',
           year: '2014',
+          imdb: '7.7',
           fullMins: 136,
           netMins: 128,
           reason: "Introduces Sam Wilson and defines Bucky's redemption arc.",
@@ -520,6 +574,7 @@
           mediaType: 'Film',
           title: 'Guardians of the Galaxy',
           year: '2014',
+          imdb: '8.0',
           fullMins: 121,
           netMins: 113,
           reason: 'Opens the cosmic MCU, explains Infinity Stones, and introduces Gamora/Nebula.',
@@ -531,6 +586,7 @@
           mediaType: 'Film',
           title: 'Avengers: Age of Ultron',
           year: '2015',
+          imdb: '7.3',
           fullMins: 141,
           netMins: 133,
           reason: 'Introduces Wanda Maximoff and Vision; plants the Civil War rift.',
@@ -542,6 +598,7 @@
           mediaType: 'Film',
           title: 'Ant-Man',
           year: '2015',
+          imdb: '7.2',
           fullMins: 117,
           netMins: 109,
           reason: 'Introduces Scott Lang, Cassie Lang, and the Quantum Realm.',
@@ -553,6 +610,7 @@
           mediaType: 'Film',
           title: 'Captain America: Civil War',
           year: '2016',
+          imdb: '7.8',
           fullMins: 147,
           netMins: 139,
           reason: 'Crucial pivot for Steve, Tony, Bucky, Sam, and Wanda; introduces Black Panther and Spider-Man.',
@@ -564,6 +622,7 @@
           mediaType: 'Film',
           title: 'Doctor Strange',
           year: '2016',
+          imdb: '7.5',
           fullMins: 115,
           netMins: 107,
           reason: 'Establishes Stephen Strange and MCU sorcery.',
@@ -575,6 +634,7 @@
           mediaType: 'Film',
           title: 'Guardians of the Galaxy Vol. 2',
           year: '2017',
+          imdb: '7.6',
           fullMins: 136,
           netMins: 128,
           reason: 'Key character growth for Nebula, Gamora, and Quill.',
@@ -586,6 +646,7 @@
           mediaType: 'Film',
           title: 'Spider-Man: Homecoming',
           year: '2017',
+          imdb: '7.4',
           fullMins: 133,
           netMins: 125,
           reason: "Grounds Peter Parker's mentorship under Tony Stark.",
@@ -597,6 +658,7 @@
           mediaType: 'Film',
           title: 'Thor: Ragnarok',
           year: '2017',
+          imdb: '7.9',
           fullMins: 130,
           netMins: 122,
           reason: "Reinvents Thor, wraps Loki's Infinity Saga redemption, and leads straight into Infinity War.",
@@ -608,6 +670,7 @@
           mediaType: 'Film',
           title: 'Black Panther',
           year: '2018',
+          imdb: '7.3',
           fullMins: 134,
           netMins: 126,
           reason: "Establishes Wakanda, Shuri, and M'Baku.",
@@ -619,6 +682,7 @@
           mediaType: 'Film',
           title: 'Avengers: Infinity War',
           year: '2018',
+          imdb: '8.4',
           fullMins: 149,
           netMins: 141,
           reason: 'First half of the Infinity Saga finale.',
@@ -630,6 +694,7 @@
           mediaType: 'Film',
           title: 'Ant-Man and the Wasp',
           year: '2018',
+          imdb: '7.0',
           fullMins: 118,
           netMins: 110,
           reason: "Introduces Ava Starr (Ghost) and explains Scott's Quantum Realm cliffhanger.",
@@ -639,10 +704,10 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'infinity',
-          title: "Captain Marvel (2019)",
+          title: 'Captain Marvel (2019)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "A standalone 1990s origin story whose lead (Carol Danvers) is not part of the confirmed Avengers: Doomsday lineup—making it an easy two-hour save.",
+            'A standalone 1990s origin story whose lead (Carol Danvers) is not part of the confirmed Avengers: Doomsday lineup—making it an easy two-hour save.',
           recap:
             "Set in 1995, US Air Force pilot Carol Danvers absorbs energy from the Tesseract (the Space Stone), gaining immense cosmic powers. She allies with a young Nick Fury, helps shapeshifting Skrull refugees, and bonds with her best friend Maria Rambeau and Maria's young daughter Monica (who grows up to become a key figure in WandaVision and the bridge to the X-Men universe). Before flying into deep space, Carol upgrades Fury's pager so he can summon her in an emergency.",
         },
@@ -653,6 +718,7 @@
           mediaType: 'Film',
           title: 'Avengers: Endgame (Original Cut)',
           year: '2019',
+          imdb: '8.4',
           fullMins: 181,
           netMins: 172,
           reason: 'Infinity Saga climax (hold off on Encore bonus scenes until Phase 6).',
@@ -664,6 +730,7 @@
           mediaType: 'Film',
           title: 'Spider-Man: Far From Home',
           year: '2019',
+          imdb: '7.3',
           fullMins: 129,
           netMins: 121,
           reason: 'Handles Endgame fallout and triggers No Way Home.',
@@ -677,6 +744,7 @@
           mediaType: 'Film',
           title: 'X-Men',
           year: '2000',
+          imdb: '7.3',
           fullMins: 104,
           netMins: 96,
           reason: 'Introduces Professor X, Magneto, Cyclops, Mystique, and Wolverine.',
@@ -688,6 +756,7 @@
           mediaType: 'Film',
           title: 'X2',
           year: '2003',
+          imdb: '7.4',
           fullMins: 134,
           netMins: 126,
           reason: "Introduces Alan Cumming's Nightcrawler and deepens the core team.",
@@ -699,6 +768,7 @@
           mediaType: 'Film',
           title: 'X-Men: The Last Stand',
           year: '2006',
+          imdb: '6.6',
           fullMins: 104,
           netMins: 96,
           reason: "Introduces Kelsey Grammer's Beast and wraps the original trilogy.",
@@ -708,12 +778,12 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'xmen',
-          title: "X-Men Origins: Wolverine (2009), X-Men: First Class (2011), & The Wolverine (2013)",
+          title: 'X-Men Origins: Wolverine (2009), X-Men: First Class (2011), & The Wolverine (2013)',
           whyLabel: "Why they're skipped",
           whySkipped:
-            "Doomsday brings back the original 2000s X-Men cast rather than the younger First Class prequel actors, while both solo Wolverine outings are either retconned out of canon (Origins) or self-contained side adventures (The Wolverine).",
+            'Doomsday brings back the original 2000s X-Men cast rather than the younger First Class prequel actors, while both solo Wolverine outings are either retconned out of canon (Origins) or self-contained side adventures (The Wolverine).',
           recap:
-            "First Class shows a young Charles Xavier and Erik Lehnsherr (Magneto) working together in 1962 alongside Raven (Mystique) to recruit the first mutants before splitting over whether humans and mutants can coexist—context that helps when the older and younger casts cross paths in Days of Future Past. Both solo Wolverine entries are safe to skip.",
+            'First Class shows a young Charles Xavier and Erik Lehnsherr (Magneto) working together in 1962 alongside Raven (Mystique) to recruit the first mutants before splitting over whether humans and mutants can coexist—context that helps when the older and younger casts cross paths in Days of Future Past. Both solo Wolverine entries are safe to skip.',
         },
         {
           id: 'xmen-dofp',
@@ -722,6 +792,7 @@
           mediaType: 'Film',
           title: 'X-Men: Days of Future Past',
           year: '2014',
+          imdb: '7.9',
           fullMins: 131,
           netMins: 123,
           reason: 'Resets the timeline from The Last Stand and unites both casts.',
@@ -731,7 +802,7 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'xmen',
-          title: "Deadpool (2016), X-Men: Apocalypse (2016), & Deadpool 2 (2018)",
+          title: 'Deadpool (2016), X-Men: Apocalypse (2016), & Deadpool 2 (2018)',
           whyLabel: "Why they're skipped",
           whySkipped:
             "Apocalypse focuses solely on the younger prequel cast (not returning in Doomsday), and Deadpool & Wolverine catches you up on Wade's personality and crew quickly—saving four hours without losing the plot of his MCU jump.",
@@ -745,6 +816,7 @@
           mediaType: 'Film',
           title: 'Logan',
           year: '2017',
+          imdb: '8.1',
           fullMins: 137,
           netMins: 129,
           reason: 'Essential farewell heavily referenced and spoiled by Deadpool & Wolverine.',
@@ -754,7 +826,7 @@
           kind: 'skip',
           skipType: 'skip',
           era: 'xmen',
-          title: "Dark Phoenix (2019)",
+          title: 'Dark Phoenix (2019)',
           whyLabel: "Why it's skipped",
           whySkipped:
             "Follows the younger prequel cast in a poorly received remake of The Last Stand's storyline with zero connection to Doomsday.",
@@ -768,6 +840,7 @@
           mediaType: 'Series',
           title: 'WandaVision',
           year: '2021',
+          imdb: '7.9',
           fullMins: 320,
           netMins: 265,
           reason: 'Essential Wanda & Vision arc; introduces adult Monica Rambeau.',
@@ -790,6 +863,7 @@
           mediaType: 'Series',
           title: 'The Falcon and the Winter Soldier',
           year: '2021',
+          imdb: '7.1',
           fullMins: 303,
           netMins: 266,
           reason: 'Sam Wilson becomes Captain America; introduces Joaquin Torres and John Walker.',
@@ -809,6 +883,7 @@
           mediaType: 'Series',
           title: 'Loki – Season 1',
           year: '2021',
+          imdb: '8.2',
           fullMins: 273,
           netMins: 233,
           reason: 'Introduces the TVA and breaks open the multiverse.',
@@ -828,6 +903,7 @@
           mediaType: 'Film',
           title: 'Black Widow',
           year: '2021',
+          imdb: '6.6',
           fullMins: 134,
           netMins: 126,
           reason: 'Introduces Yelena Belova and Red Guardian.',
@@ -837,10 +913,10 @@
           kind: 'skip',
           skipType: 'skip',
           era: 'multiverse',
-          title: "What If...? – Season 1 (2021)",
+          title: 'What If...? – Season 1 (2021)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "Separate animated anthology set in alternate realities; zero live-action homework required for Doomsday.",
+            'Separate animated anthology set in alternate realities; zero live-action homework required for Doomsday.',
         },
         {
           id: 'shang-chi',
@@ -849,6 +925,7 @@
           mediaType: 'Film',
           title: 'Shang-Chi and the Legend of the Ten Rings',
           year: '2021',
+          imdb: '7.3',
           fullMins: 132,
           netMins: 124,
           reason: 'Introduces Shang-Chi and the Ten Rings beacon.',
@@ -858,19 +935,19 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'multiverse',
-          title: "Eternals (2021)",
+          title: 'Eternals (2021)',
           whyLabel: "Why it's skipped",
           whySkipped:
             "Completely isolated cast and mythology that Marvel hasn't followed up on—only a single geographical landmark from its ending matters later, taking 20 seconds to read instead of 2h 36m to watch.",
           recap:
-            "Earth secretly housed the dormant seed of a gigantic cosmic being called a Celestial (Tiamut). Before Tiamut could hatch and destroy the planet, a group of immortal heroes called the Eternals froze it mid-emergence, leaving a massive marble head and hand towering out of the Indian Ocean. You can ignore the Eternals themselves—only the frozen statue matters later, when nations discover it is made of adamantium (a metal stronger than vibranium) in Captain America: Brave New World.",
+            'Earth secretly housed the dormant seed of a gigantic cosmic being called a Celestial (Tiamut). Before Tiamut could hatch and destroy the planet, a group of immortal heroes called the Eternals froze it mid-emergence, leaving a massive marble head and hand towering out of the Indian Ocean. You can ignore the Eternals themselves—only the frozen statue matters later, when nations discover it is made of adamantium (a metal stronger than vibranium) in Captain America: Brave New World.',
         },
         {
           id: 'skip-hawkeye',
           kind: 'skip',
           skipType: 'skip-read',
           era: 'multiverse',
-          title: "Hawkeye (2021)",
+          title: 'Hawkeye (2021)',
           whyLabel: "Why it's skipped",
           whySkipped:
             "A fun, grounded Christmas street-level show whose main heroes aren't confirmed for Doomsday—its only carryover is one quick closure beat for Yelena Belova.",
@@ -884,19 +961,20 @@
           mediaType: 'Film',
           title: 'Spider-Man: No Way Home',
           year: '2021',
+          imdb: '8.1',
           fullMins: 148,
           netMins: 140,
-          reason: 'Major multiverse fracture and defining turning point for Peter Parker.',
+          reason: 'Major multiverse fracture and defining turning point for Peter Parker. (Check Binge, Prime Video, Foxtel, or 7plus in AU)',
         },
         {
           id: 'skip-moon-knight',
           kind: 'skip',
           skipType: 'skip',
           era: 'multiverse',
-          title: "Moon Knight (2022)",
+          title: 'Moon Knight (2022)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "Standalone psychological thriller with zero crossover ties to the wider MCU or Doomsday.",
+            'Standalone psychological thriller with zero crossover ties to the wider MCU or Doomsday.',
         },
         {
           id: 'dr-strange-2',
@@ -905,6 +983,7 @@
           mediaType: 'Film',
           title: 'Doctor Strange in the Multiverse of Madness',
           year: '2022',
+          imdb: '6.8',
           fullMins: 126,
           netMins: 118,
           reason: 'Pays off WandaVision and introduces multiverse incursions.',
@@ -914,7 +993,7 @@
           kind: 'skip',
           skipType: 'skip',
           era: 'multiverse',
-          title: "Ms. Marvel (2022)",
+          title: 'Ms. Marvel (2022)',
           whyLabel: "Why it's skipped",
           whySkipped:
             "Self-contained teen hero origin whose only link is to The Marvels (recapped below), and Kamala Khan isn't part of the Doomsday lead-in.",
@@ -924,7 +1003,7 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'multiverse',
-          title: "Thor: Love and Thunder (2022)",
+          title: 'Thor: Love and Thunder (2022)',
           whyLabel: "Why it's skipped",
           whySkipped:
             "A heavy-handed comedic detour that feels disconnected from the rest of the saga—only the final five minutes matter for explaining Thor's protective mindset in Doomsday.",
@@ -936,7 +1015,7 @@
           kind: 'skip',
           skipType: 'skip',
           era: 'multiverse',
-          title: "I Am Groot S1, She-Hulk: Attorney at Law, & Werewolf by Night (2022)",
+          title: 'I Am Groot S1, She-Hulk: Attorney at Law, & Werewolf by Night (2022)',
           whyLabel: "Why they're skipped",
           whySkipped:
             "Bite-sized shorts, a self-contained legal sitcom, and a standalone monster-movie special—none connect to Doomsday's multiversal storyline.",
@@ -948,6 +1027,7 @@
           mediaType: 'Film',
           title: 'Black Panther: Wakanda Forever',
           year: '2022',
+          imdb: '6.6',
           fullMins: 161,
           netMins: 153,
           reason: 'Establishes Shuri as Black Panther and introduces Namor and Namora.',
@@ -957,20 +1037,20 @@
           kind: 'skip',
           skipType: 'skip',
           era: 'multiverse',
-          title: "The Guardians of the Galaxy Holiday Special (2022)",
+          title: 'The Guardians of the Galaxy Holiday Special (2022)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "Pure standalone Christmas comedy; safe to save for later alongside Guardians Vol. 3.",
+            'Pure standalone Christmas comedy; safe to save for later alongside Guardians Vol. 3.',
         },
         {
           id: 'skip-quantumania',
           kind: 'skip',
           skipType: 'skip-read',
           era: 'multiverse',
-          title: "Ant-Man and the Wasp: Quantumania (2023)",
+          title: 'Ant-Man and the Wasp: Quantumania (2023)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "Built almost entirely to set up Kang the Conqueror as the next Avengers villain—a storyline Marvel scrapped when pivoting to Doctor Doom, leaving most of the film a dead end.",
+            'Built almost entirely to set up Kang the Conqueror as the next Avengers villain—a storyline Marvel scrapped when pivoting to Doctor Doom, leaving most of the film a dead end.',
           recap:
             "Scott Lang's teenage daughter Cassie (now played by Kathryn Newton and confirmed for Doomsday) has built Quantum Realm technology and wears her own Pym-particle shrinking suit. You can completely ignore Kang, as Marvel pivoted to Doctor Doom.",
         },
@@ -979,10 +1059,10 @@
           kind: 'skip',
           skipType: 'skip',
           era: 'multiverse',
-          title: "Guardians of the Galaxy Vol. 3, Secret Invasion, & I Am Groot S2 (2023)",
+          title: 'Guardians of the Galaxy Vol. 3, Secret Invasion, & I Am Groot S2 (2023)',
           whyLabel: "Why they're skipped",
           whySkipped:
-            "Guardians Vol. 3 is genuinely brilliant (top of your Post-Doomsday backlog!) but acts as a self-contained farewell to the Guardians rather than Doomsday setup. Secret Invasion was poorly received and has been ignored by every MCU project since.",
+            'Guardians Vol. 3 is genuinely brilliant (top of your Post-Doomsday backlog!) but acts as a self-contained farewell to the Guardians rather than Doomsday setup. Secret Invasion was poorly received and has been ignored by every MCU project since.',
         },
         {
           id: 'loki-s2',
@@ -991,6 +1071,7 @@
           mediaType: 'Series',
           title: 'Loki – Season 2',
           year: '2023',
+          imdb: '8.2',
           fullMins: 297,
           netMins: 255,
           reason: 'Crucial finale showing how Loki holds the multiverse together.',
@@ -1008,10 +1089,10 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'multiverse',
-          title: "The Marvels (2023)",
+          title: 'The Marvels (2023)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "None of its three main leads are confirmed for Doomsday; the only essential part is a single 2-minute mid-credits scene bridging the MCU to the Fox X-Men.",
+            'None of its three main leads are confirmed for Doomsday; the only essential part is a single 2-minute mid-credits scene bridging the MCU to the Fox X-Men.',
           recap:
             "During the climax, Monica Rambeau (from WandaVision) seals a tear in space-time from the far side and gets stranded in an alternate reality. In the mid-credits scene (worth a quick 2-minute lookup), she wakes up in an X-Men medical lab alongside an alternate version of her mother and Kelsey Grammer's Beast, directly connecting the MCU to the Fox X-Men universe.",
         },
@@ -1032,6 +1113,7 @@
           mediaType: 'Film',
           title: 'Deadpool & Wolverine',
           year: '2024',
+          imdb: '7.5',
           fullMins: 128,
           netMins: 120,
           reason: "Pulls Earth-10005 into the MCU and introduces Channing Tatum's Gambit.",
@@ -1041,7 +1123,7 @@
           kind: 'skip',
           skipType: 'skip-read',
           era: 'multiverse',
-          title: "Agatha All Along, What If...? S3, & Your Friendly Neighborhood Spider-Man S1 (2024–2025)",
+          title: 'Agatha All Along, What If...? S3, & Your Friendly Neighborhood Spider-Man S1 (2024–2025)',
           whyLabel: "Why they're skipped",
           whySkipped:
             "The two animated shows sit in alternate continuities, and Agatha All Along is a supernatural spin-off that only nudges Wanda's sons forward rather than tying directly into Doomsday.",
@@ -1055,6 +1137,7 @@
           mediaType: 'Film',
           title: 'Captain America: Brave New World',
           year: '2025',
+          imdb: '5.6',
           fullMins: 118,
           netMins: 110,
           reason: 'Sam Wilson works to rebuild the Avengers amid global fallout over Celestial Island.',
@@ -1064,10 +1147,10 @@
           kind: 'skip',
           skipType: 'skip',
           era: 'multiverse',
-          title: "Daredevil: Born Again – Season 1 (2025)",
+          title: 'Daredevil: Born Again – Season 1 (2025)',
           whyLabel: "Why it's skipped",
           whySkipped:
-            "Grounded New York crime drama operating completely separately from the multiversal collision in Doomsday (great post-Doomsday watch, though).",
+            'Grounded New York crime drama operating completely separately from the multiversal collision in Doomsday (great post-Doomsday watch, though).',
         },
         {
           id: 'thunderbolts',
@@ -1076,6 +1159,7 @@
           mediaType: 'Film',
           title: 'Thunderbolts*',
           year: '2025',
+          imdb: '7.1',
           fullMins: 127,
           netMins: 119,
           reason: 'Forms the New Avengers (Yelena, Bucky, Red Guardian, U.S. Agent, Ghost, Sentry).',
@@ -1085,10 +1169,9 @@
           kind: 'skip',
           skipType: 'skip',
           era: 'multiverse',
-          title: "Ironheart (2025)",
+          title: 'Ironheart (2025)',
           whyLabel: "Why it's skipped",
-          whySkipped:
-            "Self-contained Chicago tech-and-magic story with zero Doomsday homework.",
+          whySkipped: 'Self-contained Chicago tech-and-magic story with zero Doomsday homework.',
         },
         {
           id: 'f4-first-steps',
@@ -1097,6 +1180,7 @@
           mediaType: 'Film',
           title: 'The Fantastic Four: First Steps',
           year: '2025',
+          imdb: '6.8',
           fullMins: 114,
           netMins: 106,
           reason: "Introduces the F4 on Earth-828 and Doctor Doom's first tease.",
@@ -1109,9 +1193,9 @@
           title: "Eyes of Wakanda, Marvel Zombies S1, Wonder Man, Daredevil: Born Again S2, The Punisher: One Last Kill, & X-Men '97 S2 (2025–2026)",
           whyLabel: "Why they're skipped",
           whySkipped:
-            "Every title here is either a separate animated continuity or a grounded street-level/Hollywood side story disconnected from Doomsday.",
+            'Every title here is either a separate animated continuity or a grounded street-level/Hollywood side story disconnected from Doomsday.',
           recap:
-            "The only small handover is from The Punisher: One Last Kill (May 2026): Frank Castle is forced back into action during a New York crime wave, leading straight into his cameo alongside Peter Parker in Spider-Man: Brand New Day—which catches you up on him naturally.",
+            'The only small handover is from The Punisher: One Last Kill (May 2026): Frank Castle is forced back into action during a New York crime wave, leading straight into his cameo alongside Peter Parker in Spider-Man: Brand New Day—which catches you up on him naturally.',
         },
         {
           id: 'spidey-4',
@@ -1120,9 +1204,10 @@
           mediaType: 'Film',
           title: 'Spider-Man: Brand New Day',
           year: '2026',
+          imdb: '7.9',
           fullMins: 145,
           netMins: 137,
-          reason: "Continues Peter's story four years after No Way Home and ties into Doomsday.",
+          reason: "Continues Peter's story four years after No Way Home and ties into Doomsday. (Digital buy/rent or select AU cinemas)",
         },
         {
           id: 'endgame-encore',
@@ -1131,16 +1216,17 @@
           mediaType: 'Bonus',
           title: 'Avengers: Endgame – Encore (Final 10 Mins Only)',
           year: '2026',
+          imdb: '8.4',
           fullMins: 10,
           netMins: 10,
-          reason: 'Skip to Steve & Peggy\'s dance on Disney+ for four new Doomsday setup scenes.',
+          reason: "Skip to Steve & Peggy's dance on Disney+ for four new Doomsday setup scenes.",
         },
         {
           id: 'skip-visionquest',
           kind: 'skip',
           skipType: 'skip-read-optional',
           era: 'multiverse',
-          title: "VisionQuest (2026)",
+          title: 'VisionQuest (2026)',
           whyLabel: "Why it's skipped",
           whySkipped:
             "Most of the 8-episode series wraps up Vision's personal identity arc from WandaVision—only its final 2-minute Episode 8 post-credits scene directly sets up Doomsday, making it an easy 6-hour time save if you're tight on days.",
@@ -1182,6 +1268,7 @@
 
       // =========================================================================
       // 3. POST-DOOMSDAY RANKED BACKLOG (10 Best Skipped Projects)
+      //    Exact IDs preserved for 100% localStorage compatibility.
       // =========================================================================
       const POST_DOOMSDAY = [
         {
@@ -1189,6 +1276,7 @@
           rank: 1,
           title: 'Guardians of the Galaxy Vol. 3',
           year: '2023',
+          imdb: '7.9',
           tier: 'S-Tier',
           type: 'Film',
           blurb: "James Gunn's emotional send-off for Rocket and the original Guardians—widely regarded as the finest standalone MCU film since Endgame.",
@@ -1198,6 +1286,7 @@
           rank: 2,
           title: "X-Men '97 (Seasons 1–2)",
           year: '2024–2026',
+          imdb: '8.7',
           tier: 'S-Tier',
           type: 'Animated Series',
           blurb: 'Electrifying animation, mature stakes, and pitch-perfect mutant drama that captures everything iconic about the X-Men.',
@@ -1207,15 +1296,17 @@
           rank: 3,
           title: 'Daredevil: Born Again (Seasons 1–2)',
           year: '2025–2026',
+          imdb: '8.1',
           tier: 'S-Tier',
           type: 'Series',
-          blurb: 'Gritty, street-level New York crime storytelling with Charlie Cox and Vincent D\'Onofrio back at the top of their game.',
+          blurb: "Gritty, street-level New York crime storytelling with Charlie Cox and Vincent D'Onofrio back at the top of their game.",
         },
         {
           id: 'post-4',
           rank: 4,
           title: 'Wonder Man',
           year: '2026',
+          imdb: '7.4',
           tier: 'A-Tier',
           type: 'Series',
           blurb: 'A sharp, witty Hollywood satire starring Yahya Abdul-Mateen II that feels refreshingly distinct from standard superhero fare.',
@@ -1225,6 +1316,7 @@
           rank: 5,
           title: 'VisionQuest',
           year: '2026',
+          imdb: '7.8',
           tier: 'A-Tier',
           type: 'Series',
           blurb: "Completes the WandaVision trilogy with thoughtful sci-fi identity themes, James Spader's returning Ultron, and a huge finale twist.",
@@ -1234,6 +1326,7 @@
           rank: 6,
           title: 'Werewolf by Night',
           year: '2022',
+          imdb: '7.1',
           tier: 'A-Tier',
           type: 'Special Presentation',
           blurb: 'A brisk 53-minute black-and-white homage to classic monster cinema—stylish, spooky, and completely self-contained.',
@@ -1243,15 +1336,17 @@
           rank: 7,
           title: 'Agatha All Along',
           year: '2024',
+          imdb: '7.2',
           tier: 'A-Tier',
           type: 'Series',
-          blurb: 'Camp, spooky, character-driven witchcraft with Kathryn Hahn leading a standout ensemble down the Witches\' Road.',
+          blurb: "Camp, spooky, character-driven witchcraft with Kathryn Hahn leading a standout ensemble down the Witches' Road.",
         },
         {
           id: 'post-8',
           rank: 8,
           title: 'Hawkeye',
           year: '2021',
+          imdb: '7.4',
           tier: 'B+ Tier',
           type: 'Series',
           blurb: 'Cozy Christmas-time New York adventure with top-notch banter between Clint Barton, Kate Bishop, and Yelena Belova.',
@@ -1261,6 +1356,7 @@
           rank: 9,
           title: 'Moon Knight',
           year: '2022',
+          imdb: '7.3',
           tier: 'B+ Tier',
           type: 'Series',
           blurb: 'Oscar Isaac delivers a magnetic dual performance in a psychological Egyptian mythology thriller with zero homework attached.',
@@ -1270,9 +1366,10 @@
           rank: 10,
           title: 'The Punisher: One Last Kill',
           year: '2026',
+          imdb: '7.0',
           tier: 'B+ Tier',
           type: 'Special Presentation',
-          blurb: 'Lean, hard-hitting one-shot showcase for Jon Bernthal\'s Frank Castle that doubles as a great companion to Spider-Man: Brand New Day.',
+          blurb: "Lean, hard-hitting one-shot showcase for Jon Bernthal's Frank Castle that doubles as a great companion to Spider-Man: Brand New Day.",
         },
       ];
 
@@ -1290,6 +1387,7 @@
           showSkipCards: true,
           activeTab: 'checklist',
           checklistFilter: 'all',
+          searchQuery: '', // UI-only live search text
           customPaceHours: 4.5,
           expandedSeries: {}, // UI-only: { [seriesId]: true }
           expandedRecaps: {}, // UI-only: { [skipId]: true }
@@ -1329,8 +1427,24 @@
       }
 
       // =========================================================================
-      // 5. UTILITY & RUNTIME CALCULATION HELPERS
+      // 5. UTILITY, UI COMPONENT & RUNTIME CALCULATION HELPERS
       // =========================================================================
+
+      /**
+       * Renders a crisp, iconic IMDb yellow rounded-square rating badge (#F5C518)
+       * with bold black (#0A0A0A) tabular numerals.
+       */
+      function renderImdbBadge(score, compact = false) {
+        if (!score) return '';
+        const sizeClasses = compact
+          ? 'min-w-[26px] h-[20px] px-1 text-[11px]'
+          : 'min-w-[28px] h-[22px] px-1.5 text-[11.5px]';
+        return `<span
+          title="IMDb Rating: ${score} / 10"
+          aria-label="IMDb rating ${score} out of 10"
+          class="inline-flex items-center justify-center bg-[#F5C518] text-[#0A0A0A] font-extrabold leading-none ${sizeClasses} rounded-[4px] tabular-nums tracking-[-0.02em] shadow-sm shadow-black/50 ring-1 ring-amber-300/60 shrink-0 select-none"
+        >${score}</span>`;
+      }
 
       /** Formats minutes into clean "Xh YYm" or "Ym" text */
       function formatDuration(mins) {
@@ -1379,7 +1493,7 @@
         };
       }
 
-      /** Returns watched minutes for any watch item (proportional for series episodes!) */
+      /** Returns watched minutes for any watch item (proportional for series episodes) */
       function getItemWatchedMins(item) {
         if (item.episodes) {
           return getSeriesProgress(item).watchedMins;
@@ -1387,10 +1501,9 @@
         return state.watchedItems[item.id] ? getMins(item) : 0;
       }
 
-      /** Calculates days remaining until 17 December 2026 (20 days default from 27 Nov 2026) */
+      /** Calculates days remaining until 17 December 2026 (minimum 1 day within launch window) */
       function getDaysRemainingUntilRelease() {
         const now = new Date();
-        // Local midnight today
         const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
         const startWindow = new Date(2026, 10, 27); // 27 Nov 2026
         const endWindow = new Date(2026, 11, 16);   // 16 Dec 2026
@@ -1418,10 +1531,14 @@
       /** Aggregates global dashboard statistics */
       function getGlobalStats() {
         let totalMins = 0;
+        let fullTotalMins = 0;
+        let netTotalMins = 0;
         let watchedMins = 0;
         let completedItems = 0;
 
         WATCH_ITEMS.forEach((item) => {
+          fullTotalMins += item.fullMins;
+          netTotalMins += item.netMins;
           totalMins += getMins(item);
           watchedMins += getItemWatchedMins(item);
           if (isItemComplete(item)) completedItems += 1;
@@ -1437,6 +1554,9 @@
           remainingItems: WATCH_ITEMS.length - completedItems,
           percent: Math.round((watchedMins / totalMins) * 100),
           totalMins,
+          fullTotalMins,
+          netTotalMins,
+          savedMins: Math.max(0, fullTotalMins - netTotalMins),
           watchedMins,
           remainingMins,
           daysLeft,
@@ -1551,6 +1671,7 @@
         document.getElementById('dash-items-count').textContent = `${stats.completedItems} / ${stats.totalItems}`;
         document.getElementById('dash-percent').textContent = `${stats.percent}%`;
         document.getElementById('dash-progress-bar').style.width = `${stats.percent}%`;
+        document.getElementById('skip-savings-label').textContent = `(saves ${formatDuration(stats.savedMins)})`;
 
         document.getElementById('dash-total-time').textContent = formatDuration(stats.totalMins);
         document.getElementById('dash-total-sub').textContent = `${stats.totalMins.toLocaleString('en-AU')} mins (${
@@ -1612,6 +1733,7 @@
         const skipCardsCheckbox = document.getElementById('toggle-skip-cards');
         if (skipCardsCheckbox) skipCardsCheckbox.checked = state.showSkipCards;
 
+        const query = (state.searchQuery || '').trim().toLowerCase();
         const container = document.getElementById('checklist-container');
         const sections = [
           {
@@ -1635,7 +1757,7 @@
         ];
 
         let html = '';
-        let watchIndexMap = {};
+        const watchIndexMap = {};
         let idx = 1;
         CATALOGUE.forEach((item) => {
           if (item.kind === 'watch') {
@@ -1647,6 +1769,7 @@
           if (
             state.checklistFilter !== 'all' &&
             state.checklistFilter !== 'unwatched' &&
+            state.checklistFilter !== 'watched' &&
             state.checklistFilter !== sec.era
           ) {
             return;
@@ -1654,11 +1777,18 @@
 
           const itemsInEra = CATALOGUE.filter((item) => {
             if (item.era !== sec.era) return false;
+
             if (item.kind === 'skip') {
-              return state.showSkipCards && state.checklistFilter !== 'unwatched';
+              if (!state.showSkipCards) return false;
+              if (state.checklistFilter === 'unwatched' || state.checklistFilter === 'watched') return false;
+            } else {
+              if (state.checklistFilter === 'unwatched' && isItemComplete(item)) return false;
+              if (state.checklistFilter === 'watched' && !isItemComplete(item)) return false;
             }
-            if (state.checklistFilter === 'unwatched') {
-              return !isItemComplete(item);
+
+            if (query) {
+              const haystack = `${item.title} ${item.year || ''} ${item.reason || ''} ${item.whySkipped || ''} ${item.recap || ''}`.toLowerCase();
+              if (!haystack.includes(query)) return false;
             }
             return true;
           });
@@ -1839,6 +1969,7 @@
                       >
                         ${item.title}
                       </button>
+                      ${renderImdbBadge(item.imdb)}
                       <span class="text-xs font-medium text-slate-500">(${item.year})</span>
                       <span class="px-2 py-0.5 rounded-md border text-[10px] font-bold uppercase tracking-wider ${badgeStyle}">
                         ${item.mediaType}${item.episodes ? ` · ${item.episodes.length} eps` : ''}
@@ -1940,10 +2071,18 @@
         });
 
         if (!html) {
+          const emptyMsg = query
+            ? `No titles or recaps match "${state.searchQuery.replace(/</g, '&lt;')}".`
+            : state.checklistFilter === 'watched'
+            ? "You haven't ticked any items off yet—tap a checkbox on your first movie to begin!"
+            : "No unwatched items match this filter. You're ready for Avengers: Doomsday!";
+
           html = `
-            <div class="rounded-2xl bg-slate-900/80 border border-emerald-500/30 p-8 text-center">
-              <div class="text-2xl font-black text-emerald-400 mb-1">All Caught Up!</div>
-              <p class="text-sm text-slate-400">No unwatched items match this filter. You're ready for Avengers: Doomsday!</p>
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 p-8 text-center">
+              <div class="text-xl font-black text-emerald-400 mb-1">${
+                query ? 'No Matches Found' : state.checklistFilter === 'watched' ? 'Nothing Watched Yet' : 'All Caught Up!'
+              }</div>
+              <p class="text-sm text-slate-400">${emptyMsg}</p>
             </div>
           `;
         }
@@ -1968,7 +2107,7 @@
             }">
               <div>
                 <div class="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/80">
-                  <div class="flex items-center gap-2">
+                  <div class="flex flex-wrap items-center gap-2">
                     <span class="px-2.5 py-1 rounded-lg text-xs font-extrabold ${
                       dayDone
                         ? 'bg-emerald-500 text-slate-950'
@@ -1983,7 +2122,7 @@
                         : ''
                     }
                   </div>
-                  <span class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 rounded-lg">
+                  <span class="text-xs font-bold text-amber-300 bg-amber-500/10 border border-amber-500/25 px-2.5 py-1 rounded-lg shrink-0">
                     ${formatDuration(totalDayMins)}
                   </span>
                 </div>
@@ -2010,13 +2149,13 @@
                         <button
                           type="button"
                           data-schedule-slot="${dayObj.day}::${slotIdx}"
-                          class="w-full flex items-center justify-between gap-2.5 p-2.5 rounded-xl border text-left transition active:scale-[0.99] ${
+                          class="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl border text-left transition active:scale-[0.99] ${
                             checked
                               ? 'bg-emerald-500/10 border-emerald-500/30 text-slate-400'
                               : 'bg-slate-950/75 border-slate-800/90 hover:border-slate-700 text-slate-200'
                           }"
                         >
-                          <div class="flex items-center gap-2.5 min-w-0">
+                          <div class="flex items-center gap-2 min-w-0 flex-1">
                             <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 ${
                               checked
                                 ? 'bg-emerald-500 border-emerald-400 text-slate-950'
@@ -2031,6 +2170,7 @@
                             <span class="text-xs sm:text-sm font-semibold truncate ${checked ? 'line-through' : ''}">
                               ${label}${partialText}
                             </span>
+                            ${renderImdbBadge(item.imdb, true)}
                           </div>
                           <span class="text-xs font-semibold text-slate-400 shrink-0">${formatDuration(slotMins)}</span>
                         </button>
@@ -2131,8 +2271,8 @@
 
         // 2. Render Relative Bar Chart
         document.getElementById('chart-mode-badge').textContent = state.skipCredits
-          ? 'Skip Credits Mode (89h 00m total)'
-          : 'Full Runtime Mode (96h 35m total)';
+          ? `Skip Credits Mode (${formatDuration(globalStats.netTotalMins)} total)`
+          : `Full Runtime Mode (${formatDuration(globalStats.fullTotalMins)} total)`;
 
         document.getElementById('runtime-bars-container').innerHTML = categories
           .map((cat) => {
@@ -2171,6 +2311,14 @@
         document.getElementById('sim-hours-display').textContent = hrsPerDay.toFixed(1).replace(/\.0$/, '');
         document.getElementById('sim-rem-note').textContent = `Based on ${formatDuration(stats.remainingMins)} left`;
 
+        const startDate = getScheduleStartDate();
+        const formattedStart = startDate.toLocaleDateString('en-AU', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+        document.getElementById('sim-start-note').textContent = `Starting from ${formattedStart}`;
+
         const verdictCard = document.getElementById('sim-verdict-card');
         const verdictTitle = document.getElementById('sim-verdict-title');
         const verdictDetail = document.getElementById('sim-verdict-detail');
@@ -2188,7 +2336,6 @@
         const daysNeeded = Math.ceil(stats.remainingMins / minsPerDay);
         document.getElementById('sim-days-needed').textContent = `${daysNeeded} ${daysNeeded === 1 ? 'day' : 'days'}`;
 
-        const startDate = getScheduleStartDate();
         const finishDate = new Date(startDate);
         finishDate.setDate(startDate.getDate() + Math.max(0, daysNeeded - 1));
         const formattedFinish = finishDate.toLocaleDateString('en-AU', {
@@ -2269,6 +2416,7 @@
                   }">
                     ${item.title}
                   </span>
+                  ${renderImdbBadge(item.imdb)}
                   <span class="text-xs text-slate-500">(${item.year})</span>
                   <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold uppercase tracking-wider ${tierStyle}">
                     ${item.tier}
@@ -2316,6 +2464,12 @@
           saveState();
           renderChecklist();
         });
+      });
+
+      // Checklist search box
+      document.getElementById('checklist-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderChecklist();
       });
 
       // Skip Intros & Credits toggle
